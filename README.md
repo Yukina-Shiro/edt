@@ -2,7 +2,6 @@
 
 Projet de SAÉ - Création et affichage d'emploi du temps.
 
-
 ## Résumé
 
 ### Principe
@@ -20,18 +19,19 @@ Par rapport à un emploi du temps réel, on simplifie un peu les choses :
 Cet emploi du temps est ensuite accessible soit en ligne de commande, en affichant l'emploi du temps jour par jour pour
 la semaine demandée, soit sous forme d'un site web permettant de naviguer d'une semaine à l'autre.
 
-
 ### Remarques
 
 - L'application est écrite en Java : on n'utilise que les paquets Java standards (OpenJDK 17), sans faire appel à aucune librairie externe.
 - Elle tourne sous Linux (Debian 12).
 - L'encodage utilisé est toujours l'UTF8 (fichiers de configuration, affichage...).
 
-
 ### Utilisation
 
 L'exécutable s'appelle `edt`.
-Il possède les sous-commandes suivantes :
+
+C'est en fait un fichier bash qui appelle le programme java lui-même.
+
+Celui-ci possède les sous-commandes suivantes :
 
 - `edt creer` : création d'un nouvel emploi du temps
 - `edt verifier` : teste si l'emploi du temps est correct et toutes les heures sont affectées.
@@ -39,7 +39,6 @@ Il possède les sous-commandes suivantes :
 - `edt web` : lance un serveur permettant de visualiser l'emploi du temps sous forme de page web interactive
 
 Ces commandes sont détaillées ci-dessous.
-
 
 ## Génération d'un emploi du temps
 
@@ -256,7 +255,6 @@ Dans tous ces fichiers :
 - les lignes commençant par `#` sont considérées comme des commentaires, et donc également ignorées,
 - l'indentation et les espaces de fin de ligne sont ignorés.
 
-
 ### Fichier `enseignants.txt`
 
 Il contient simplement un enseignant par ligne : <NOM> <Prénom>.
@@ -304,8 +302,6 @@ Exemple :
     [TD]
     durée : 2
     horaires : 10:15, 13:30, 15:45
-
-
 
 ### Fichier `ressources.txt`
 
