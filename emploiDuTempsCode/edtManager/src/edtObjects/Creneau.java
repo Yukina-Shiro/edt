@@ -17,6 +17,36 @@ public class Creneau <T extends Seance>{
 		this.duree = duree;
 		this.seances = new ArrayList<>();	
 	}
+
+
+	public Heure getDebut() {
+		return debut;
+	}
+
+
+	public void setDebut(Heure debut) {
+		this.debut = debut;
+	}
+
+
+	public Integer getDuree() {
+		return duree;
+	}
+
+
+	public void setDuree(Integer duree) {
+		this.duree = duree;
+	}
+
+
+	public List<T> getSeances() {
+		return seances;
+	}
+
+
+	public void setSeances(List<T> seances) {
+		this.seances = seances;
+	}
 	
 	
 	

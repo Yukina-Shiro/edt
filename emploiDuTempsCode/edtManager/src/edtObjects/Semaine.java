@@ -13,6 +13,18 @@ public class Semaine {
 	public Integer getNumero() {
 		return numero;
 	}
+
+	public List<Jour> getJours() {
+		return jours;
+	}
+
+	public void setJours(List<Jour> jours) {
+		this.jours = jours;
+	}
+
+	public void setNumero(Integer numero) {
+		this.numero = numero;
+	}
 	
 	
 }

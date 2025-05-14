@@ -8,5 +8,21 @@ public class Seance {
 		this.enseignant = enseignant;
 		this.ressource = ressource;
 	}
+	
+	public Enseignant getEnseignant() {
+        return enseignant;
+    }
+
+    public void setEnseignant(Enseignant enseignant) {
+        this.enseignant = enseignant;
+    }
+
+    public Ressource getRessource() {
+        return ressource;
+    }
+
+    public void setRessource(Ressource ressource) {
+        this.ressource = ressource;
+    }
 
 }

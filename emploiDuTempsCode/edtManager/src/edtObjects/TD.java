@@ -3,9 +3,16 @@ package edtObjects;
 public class TD extends Seance{
 	private Groupe groupe;
 	
-	public TD (Enseignant enseignant,Ressource ressource) {
+	public TD (Enseignant enseignant,Ressource ressource,Groupe groupe) {
 		super(enseignant,ressource);
 		this.groupe = groupe;
 	}
 
+    public Groupe getGroupe() {
+        return groupe;
+    }
+
+    public void setGroupe(Groupe groupe) {
+        this.groupe = groupe;
+    }
 }

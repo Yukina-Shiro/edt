@@ -13,9 +13,30 @@ public class Jour {
 		this.creneauxCM = new ArrayList<>();
 	}
 
+	public List<Creneau<TD>> getCreneauxTD() {
+		return creneauxTD;
+	}
+
+	public void setCreneauxTD(List<Creneau<TD>> creneauxTD) {
+		this.creneauxTD = creneauxTD;
+	}
+
+	public List<Creneau<CM>> getCreneauxCM() {
+		return creneauxCM;
+	}
+
+	public void setCreneauxCM(List<Creneau<CM>> creneauxCM) {
+		this.creneauxCM = creneauxCM;
+	}
+
 	public JourSemaines getJoursSemaine() {
 		return joursSemaine;
 	}
+
+	public void setJoursSemaine(JourSemaines joursSemaine) {
+		this.joursSemaine = joursSemaine;
+	}
+
 	
 	
 	

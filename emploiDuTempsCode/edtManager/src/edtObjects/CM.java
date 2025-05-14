@@ -5,5 +5,6 @@ public class CM extends Seance{
 		super(enseignant,ressource);
 	}
 	
+	
 
 }
