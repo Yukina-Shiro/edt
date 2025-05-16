@@ -3,28 +3,33 @@ package edtObjects;
 import java.util.*;
 
 public class Semaine {
-	private List<Jour> jours;
-	private Integer numero;
-	
-	public Semaine(Integer numero) {
-		this.numero = numero;
-	}
+    private Jour[] jours;
+    private Integer numero;
 
-	public Integer getNumero() {
-		return numero;
-	}
+    public Semaine(Integer numero) {
+        this.numero = numero;
+        this.jours = new Jour[5]; // Lundi à Vendredi
+    }
 
-	public List<Jour> getJours() {
-		return jours;
-	}
+    public Integer getNumero() {
+        return numero;
+    }
 
-	public void setJours(List<Jour> jours) {
-		this.jours = jours;
-	}
+    public void setNumero(Integer numero) {
+    	if (numero >= 1 && numero <= 52 ) {
+            this.numero = numero;
+    	} else {
+            throw new IllegalArgumentException("Le numéro de semaine doit être entre 1 et 52.");
+        }
+    }
 
-	public void setNumero(Integer numero) {
-		this.numero = numero;
-	}
-	
-	
+    
+    public List<Jour> getJours() {
+        return Arrays.asList(jours); // Conversion tableau -> liste
+    }
+
+    public Jour getJour(int index) {
+
+        return this.jours[index];
+    }
 }

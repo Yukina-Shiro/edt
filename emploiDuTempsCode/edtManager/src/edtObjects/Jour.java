@@ -3,9 +3,9 @@ package edtObjects;
 import java.util.*;
 
 public class Jour {
+	private JourSemaines joursSemaine;
 	private List<Creneau<TD>> creneauxTD;
 	private List<Creneau<CM>> creneauxCM;
-	private JourSemaines joursSemaine;
 	
 	public Jour(JourSemaines joursSemaine) {
 		this.joursSemaine = joursSemaine;

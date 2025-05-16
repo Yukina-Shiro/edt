@@ -15,4 +15,5 @@ public class TD extends Seance{
     public void setGroupe(Groupe groupe) {
         this.groupe = groupe;
     }
+    
 }
