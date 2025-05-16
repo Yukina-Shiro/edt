@@ -29,8 +29,4 @@ public class Heure {
 		this.minutes = minutes;
 	}
 	
-	
-	
-	
-
 }
