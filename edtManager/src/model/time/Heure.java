@@ -1,4 +1,4 @@
-package edtObjects;
+package model.time;
 
 public class Heure {
     private Integer heure;
