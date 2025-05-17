@@ -1,4 +1,6 @@
-package edtObjects;
+package model.planning;
+
+import model.time.Heure;
 
 import java.util.*;
 

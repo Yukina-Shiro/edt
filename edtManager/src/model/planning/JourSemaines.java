@@ -1,4 +1,4 @@
-package edtObjects;
+package model.planning;
 
 public enum JourSemaines {
 	LUNDI,

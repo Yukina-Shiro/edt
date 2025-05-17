@@ -1,4 +1,7 @@
-package edtObjects;
+package model.planning;
+
+import model.participants.Enseignant;
+import model.participants.Ressource;
 
 public class Seance {
 	private Enseignant enseignant;

@@ -1,4 +1,9 @@
-package edtObjects;
+package model.time;
+
+import model.planning.CM;
+import model.planning.Creneau;
+import model.planning.JourSemaines;
+import model.planning.TD;
 
 import java.util.*;
 

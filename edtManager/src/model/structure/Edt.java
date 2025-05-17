@@ -1,36 +1,50 @@
-package edtObjects;
+package model.structure;
 
-import java.util.*;
+import model.participants.Enseignant;
+import model.participants.Groupe;
+import model.participants.Ressource;
+import model.planning.Semaine;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class Edt {
-	private Semaine[] semaines;
-	private Groupe groupes;
-	private List<Ressource> ressources;
-	private List<Enseignant> enseignant;
+    private final Semaine[] semaines;
+    private final Groupe groupes;
+    private final List<Ressource> ressources;
+    private final List<Enseignant> enseignant;
 
-	
-	public Edt(Groupe groupes) {
-		this.groupes = groupes;
-		this.semaines = new Semaine[52];
-		this.ressources = new ArrayList<>();
-		this.enseignant = new ArrayList<>();
-	}
 
-	public void exporter() {
-		//TODO
-	}
-	
+    public Edt(Groupe groupes) {
+        this.groupes = groupes;
+        this.semaines = new Semaine[52];
+        this.ressources = new ArrayList<>();
+        this.enseignant = new ArrayList<>();
+    }
+
+    public Semaine[] getSemaines() {
+        return semaines;
+    }
+
+    public void exporter() {
+        //TODO
+    }
+
     public void exporter(String path) {
-    	//TODO
+        //TODO
     }
+
     public void importer(String path) {
-    	//TODO
+        //TODO
     }
-    public boolean generer() { 
-    	return false; 
+
+    public boolean generer() {
+        return false;
     }
-    public boolean verifier() { 
-    	return false; 
-    	}
+
+    public boolean verifier() {
+        return false;
+    }
+
 }
 

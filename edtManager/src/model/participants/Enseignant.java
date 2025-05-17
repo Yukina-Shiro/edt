@@ -1,4 +1,4 @@
-package edtObjects;
+package model.participants;
 
 public class Enseignant {
 	private String nom;
@@ -17,4 +17,11 @@ public class Enseignant {
 		this.nom = nom;
 	}
 
+	public String getPrenom() {
+		return prenom;
+	}
+
+	public String setPrenom(String prenom){
+		return this.prenom = prenom;
+	}
 }

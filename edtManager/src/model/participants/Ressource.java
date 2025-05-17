@@ -1,4 +1,4 @@
-package edtObjects;
+package model.participants;
 
 import java.util.*;
 
