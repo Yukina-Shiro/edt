@@ -2,6 +2,8 @@ package edt.test.participants;
 
 
 import edt.model.participants.Enseignant;
+import edt.model.participants.Groupe;
+import edt.model.structure.Edt;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -14,6 +16,9 @@ public class EnseignantTest {
     @BeforeEach
     public void setUp() {
         enseignant = new Enseignant("Oliveira", "Marc");
+        Groupe group = new Groupe("G1");
+        Edt edt = new Edt(group);
+
     }
 
     @Test

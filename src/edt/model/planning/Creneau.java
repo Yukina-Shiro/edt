@@ -12,14 +12,14 @@ import java.util.List;
 //la classe 
 public class Creneau <T extends Seance>{
 	private Heure debut;
-	private Integer duree;
+	private int duree;
 	private List<T> seances;
 	
 	
-	public Creneau(Heure debut,Integer duree) {
+	public Creneau(Heure debut,int duree) {
 		this.debut = debut;
 		this.duree = duree;
-		this.seances = new ArrayList<>();
+		this.seances = new ArrayList<T>();
 	}
 
 

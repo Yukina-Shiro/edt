@@ -34,4 +34,23 @@ public class Heure {
         }
         this.minutes = minutes;
     }
+
+    @Override
+    public String toString() {
+        String h = "";
+        String m = "";
+        if(this.heure <= 9){
+            h += "0";
+            h += this.heure;
+        }else{
+            h += this.heure;
+        }
+        if(this.minutes <= 9){
+            m += "0";
+            m += this.minutes;
+        }else{
+            m += this.minutes;
+        }
+        return (h+":"+m);
+    }
 }
