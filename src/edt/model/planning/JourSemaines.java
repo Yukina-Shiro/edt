@@ -5,6 +5,6 @@ public enum JourSemaines {
 	MARDI,
 	MERCREDI,
 	JEUDI,
-	VENREDI;
+	VENDREDI;
 
 }

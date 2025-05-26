@@ -36,4 +36,9 @@ public class Semaine {
 
         return this.jours[index];
     }
+
+    //sans methode test
+    public void setJour(int index, Jour jour) {
+        this.jours[index] = jour;
+    }
 }

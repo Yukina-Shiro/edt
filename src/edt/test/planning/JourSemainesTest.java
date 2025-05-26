@@ -20,7 +20,7 @@ class JourSemainesTest {
         assertEquals(JourSemaines.MARDI, jours[1]);
         assertEquals(JourSemaines.MERCREDI, jours[2]);
         assertEquals(JourSemaines.JEUDI, jours[3]);
-        assertEquals(JourSemaines.VENREDI, jours[4]);
+        assertEquals(JourSemaines.VENDREDI, jours[4]);
     }
 
     @Test

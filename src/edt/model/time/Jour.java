@@ -44,7 +44,14 @@ public class Jour {
 		this.joursSemaine = joursSemaine;
 	}
 
-	
+	//sans methode test
+	public void ajouterCreneauTD(Creneau<TD> creneau) {
+		this.creneauxTD.add(creneau);
+	}
+	//sans methode test
+	public void ajouterCreneauCM(Creneau<CM> creneau) {
+		this.creneauxCM.add(creneau);
+	}
 	
 	
 	

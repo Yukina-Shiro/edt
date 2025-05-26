@@ -14,7 +14,7 @@ public class Creneau <T extends Seance>{
 	private Heure debut;
 	private Integer duree;
 	private List<T> seances;
-	
+
 	
 	public Creneau(Heure debut,Integer duree) {
 		this.debut = debut;
