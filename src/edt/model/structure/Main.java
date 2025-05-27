@@ -17,7 +17,7 @@ public class Main {
 
                 System.out.println("✅ c carre ");
             } catch (Exception e) {
-                System.out.println("❌ la vie c har !!!! " + e.getMessage());
+                System.out.println("❌ la vie c harrr !!!! " + e.getMessage());
             }
         }
 

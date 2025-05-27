@@ -42,6 +42,10 @@ public class Edt {
 
     public void importer(String path) throws FileNotFoundException {
         File file = new File(path);
+        if (!file.exists()) {
+            throw new FileNotFoundException("Le fichier n'existe pas : " + path);
+        }
+
         Scanner sc = new Scanner(file);
 
         Pattern PSemaine = Pattern.compile("#\\s*semaine\\s*(\\d+)");
@@ -63,73 +67,87 @@ public class Edt {
             Matcher mTD = PTD.matcher(line);
             Matcher mCM = PCM.matcher(line);
 
-            if (mSemaine.matches()) {
-                int numSemaine = Integer.parseInt(mSemaine.group(1));
-                currentSemaine = new Semaine(numSemaine);
-                semaines[numSemaine - 1] = currentSemaine;
-
-            }
-
-            else if (mJour.matches() && currentSemaine != null) {
-                String jourStr = mJour.group(1).toUpperCase();
-                try {
-                    JourSemaines jourEnum = JourSemaines.valueOf(jourStr);
-                    currentJour = new Jour(jourEnum);
-                    currentSemaine.getJours().set(jourEnum.ordinal(), currentJour);
-
-                } catch (IllegalArgumentException e) {
-                    System.out.println("Jour inconnu : " + jourStr);
+            try {
+                if (mSemaine.matches()) {
+                    int numSemaine = Integer.parseInt(mSemaine.group(1));
+                    currentSemaine = new Semaine(numSemaine);
+                    semaines[numSemaine - 1] = currentSemaine;
                 }
-            }
 
-            else if (mHeures.matches() && currentJour != null) {
-                int hDebut = Integer.parseInt(mHeures.group(1));
-                int mDebut = Integer.parseInt(mHeures.group(2));
-                int hFin = Integer.parseInt(mHeures.group(3));
-                int mFin = Integer.parseInt(mHeures.group(4));
-
-                Heure debut = new Heure(hDebut, mDebut);
-                Heure fin = new Heure(hFin, mFin);
-                int duree = (hFin * 60 + mFin) - (hDebut * 60 + mDebut);
-
-                Creneau<TD> creneauTD = new Creneau<>(debut, duree);
-                Creneau<CM> creneauCM = new Creneau<>(debut, duree);
-                currentJour.getCreneauxTD().add(creneauTD);
-                currentJour.getCreneauxCM().add(creneauCM);
-            }
-
-            else if (mTD.matches() && currentJour != null) {
-                int numGroupe = Integer.parseInt(mTD.group(1));
-                String codeRessource = mTD.group(2);
-                String profNomPrenom = mTD.group(3);
-
-                Enseignant enseignant = findOrCreateEnseignant(profNomPrenom);
-                Ressource ressource = findOrCreateRessource(codeRessource, enseignant);
-                Groupe groupe = new Groupe("G" + numGroupe);
-
-                TD td = new TD(enseignant, ressource, groupe);
-
-                if (!currentJour.getCreneauxTD().isEmpty()) {
-                    currentJour.getCreneauxTD().get(currentJour.getCreneauxTD().size() - 1).getSeances().add(td);
+                else if (mJour.matches() && currentSemaine != null) {
+                    String jourStr = mJour.group(1).toUpperCase();
+                    try {
+                        JourSemaines jourEnum = JourSemaines.valueOf(jourStr);
+                        currentJour = new Jour(jourEnum);
+                        currentSemaine.getJours().set(jourEnum.ordinal(), currentJour);
+                    } catch (IllegalArgumentException e) {
+                        System.out.println("Jour inconnu : " + jourStr);
+                    }
                 }
-            }
 
-            else if (mCM.matches() && currentJour != null) {
-                String codeRessource = mCM.group(1);
-                String profNomPrenom = mCM.group(2);
+                else if (mHeures.matches() && currentJour != null) {
+                    int hDebut = Integer.parseInt(mHeures.group(1));
+                    int mDebut = Integer.parseInt(mHeures.group(2));
+                    int hFin = Integer.parseInt(mHeures.group(3));
+                    int mFin = Integer.parseInt(mHeures.group(4));
 
-                Enseignant enseignant = findOrCreateEnseignant(profNomPrenom);
-                Ressource ressource = findOrCreateRessource(codeRessource, enseignant);
+                    Heure debut = new Heure(hDebut, mDebut);
+                    Heure fin = new Heure(hFin, mFin);
+                    int duree = (hFin * 60 + mFin) - (hDebut * 60 + mDebut);
 
-                CM cm = new CM(enseignant, ressource);
+                    if (duree <= 0) {
+                        System.out.println("Créneau invalide : heure de fin <= heure de début.");
+                        continue;
+                    }
 
-                if (!currentJour.getCreneauxCM().isEmpty()) {
-                    currentJour.getCreneauxCM().get(currentJour.getCreneauxCM().size() - 1).getSeances().add(cm);
+                    Creneau<TD> creneauTD = new Creneau<>(debut, duree);
+                    Creneau<CM> creneauCM = new Creneau<>(debut, duree);
+                    currentJour.getCreneauxTD().add(creneauTD);
+                    currentJour.getCreneauxCM().add(creneauCM);
                 }
+
+                else if (mTD.matches() && currentJour != null) {
+                    int numGroupe = Integer.parseInt(mTD.group(1));
+                    String codeRessource = mTD.group(2);
+                    String profNomPrenom = mTD.group(3);
+
+                    Enseignant enseignant = findOrCreateEnseignant(profNomPrenom);
+                    Ressource ressource = findOrCreateRessource(codeRessource, enseignant);
+                    Groupe groupe = new Groupe("G" + numGroupe);
+
+                    TD td = new TD(enseignant, ressource, groupe);
+
+                    if (!currentJour.getCreneauxTD().isEmpty()) {
+                        currentJour.getCreneauxTD().get(currentJour.getCreneauxTD().size() - 1).getSeances().add(td);
+                    } else {
+                        System.out.println("Erreur : Aucun créneau TD disponible pour ajouter la séance.");
+                    }
+                }
+
+                else if (mCM.matches() && currentJour != null) {
+                    String codeRessource = mCM.group(1);
+                    String profNomPrenom = mCM.group(2);
+
+                    Enseignant enseignant = findOrCreateEnseignant(profNomPrenom);
+                    Ressource ressource = findOrCreateRessource(codeRessource, enseignant);
+
+                    CM cm = new CM(enseignant, ressource);
+
+                    if (!currentJour.getCreneauxCM().isEmpty()) {
+                        currentJour.getCreneauxCM().get(currentJour.getCreneauxCM().size() - 1).getSeances().add(cm);
+                    } else {
+                        System.out.println("Erreur : Aucun créneau CM disponible pour ajouter la séance.");
+                    }
+                }
+            } catch (Exception e) {
+                System.out.println("Erreur lors du traitement de la ligne : " + line);
+                e.printStackTrace(); // Tu peux commenter ça si tu veux juste afficher l'erreur simple
             }
         }
         sc.close();
     }
+
+
 
 
     private Enseignant findOrCreateEnseignant(String nomPrenom) {
@@ -160,6 +178,7 @@ public class Edt {
 
 
     public boolean generer() {
+
         return false;
     }
 
