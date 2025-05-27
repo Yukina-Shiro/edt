@@ -38,7 +38,6 @@ public class Ressource {
 	public void setEnseignants(List<Enseignant> enseignants) {
 		this.enseignants = enseignants;
 	}
-
 	public List<Integer> getSemainesPrevues() {
 		return semainesPrevues;
 	}

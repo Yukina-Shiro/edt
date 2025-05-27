@@ -16,20 +16,31 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Edt {
-    private final Semaine[] semaines;
-    private final Groupe groupes;
-    private final List<Ressource> ressources;
-    private final List<Enseignant> enseignants;  // pluriel cohérent
+    private  Semaine[] semaines;
+    private  List<Groupe> groupes;
+    private  List<CM> cm;
+    private  List<TD> td;  // pluriel cohérent
 
-    public Edt(Groupe groupes) {
-        this.groupes = groupes;
+    public Edt() {
         this.semaines = new Semaine[52];
-        this.ressources = new ArrayList<>();
-        this.enseignants = new ArrayList<>();
+        this.td = new ArrayList<>();
+        this.cm = new ArrayList<>();
     }
 
     public Semaine[] getSemaines() {
         return semaines;
+    }
+
+    public List<Groupe> getGroupes() {
+        return groupes;
+    }
+
+    public List<CM> getCm() {
+        return cm;
+    }
+
+    public List<TD> getTd() {
+        return td;
     }
 
     public void exporter() {
@@ -48,14 +59,18 @@ public class Edt {
         Pattern PJour = Pattern.compile("##\\s*(\\w+)");
         Pattern PHeures = Pattern.compile("\\*\\s*(\\d{2}):(\\d{2})\\s*-\\s*(\\d{2}):(\\d{2})");
         Pattern PTD = Pattern.compile("TD-G(\\d)\\s+([A-Z]\\d{3})\\s+\\(([^)]+)\\)");
-        Pattern PCM = Pattern.compile("CM-G\\s+([A-Z]\\d{3})\\s+\\(([^)]+)\\)");
+        Pattern PCM = Pattern.compile("CM\\s+([A-Z]\\d{3})\\s+\\(([^)]+)\\)");
 
         Semaine currentSemaine = null;
         Jour currentJour = null;
+        List<Groupe> groupeListe =new ArrayList<Groupe>();
+        List<CM> CMListe =new ArrayList<CM>();
+        List<TD> TDListe =new ArrayList<TD>();
+
 
         while (sc.hasNextLine()) {
             String line = sc.nextLine().trim();
-            System.out.println("--" + line);
+            //System.out.println("--");
 
             Matcher mSemaine = PSemaine.matcher(line);
             Matcher mJour = PJour.matcher(line);
@@ -66,7 +81,8 @@ public class Edt {
             if (mSemaine.matches()) {
                 int numSemaine = Integer.parseInt(mSemaine.group(1));
                 currentSemaine = new Semaine(numSemaine);
-                semaines[numSemaine - 1] = currentSemaine;
+                this.semaines[numSemaine - 1] = currentSemaine;
+                //System.out.println("semaine " + numSemaine);
 
             }
 
@@ -80,6 +96,7 @@ public class Edt {
                 } catch (IllegalArgumentException e) {
                     System.out.println("Jour inconnu : " + jourStr);
                 }
+                //System.out.println("--" + jourStr);
             }
 
             else if (mHeures.matches() && currentJour != null) {
@@ -91,6 +108,8 @@ public class Edt {
                 Heure debut = new Heure(hDebut, mDebut);
                 Heure fin = new Heure(hFin, mFin);
                 int duree = (hFin * 60 + mFin) - (hDebut * 60 + mDebut);
+                duree= duree/60;
+                //System.out.println("--" +hDebut+":"+mDebut+ " " + hFin+":"+mFin +" : "+duree);
 
                 Creneau<TD> creneauTD = new Creneau<>(debut, duree);
                 Creneau<CM> creneauCM = new Creneau<>(debut, duree);
@@ -104,10 +123,14 @@ public class Edt {
                 String profNomPrenom = mTD.group(3);
 
                 Enseignant enseignant = findOrCreateEnseignant(profNomPrenom);
-                Ressource ressource = findOrCreateRessource(codeRessource, enseignant);
-                Groupe groupe = new Groupe("G" + numGroupe);
 
-                TD td = new TD(enseignant, ressource, groupe);
+                Ressource ressource = findOrCreateRessource(codeRessource, enseignant);
+
+                Groupe groupe = new Groupe("G" + numGroupe);
+                TD td =new TD(enseignant,ressource,groupe);
+                TDListe.add(td);
+
+
 
                 if (!currentJour.getCreneauxTD().isEmpty()) {
                     currentJour.getCreneauxTD().get(currentJour.getCreneauxTD().size() - 1).getSeances().add(td);
@@ -119,9 +142,13 @@ public class Edt {
                 String profNomPrenom = mCM.group(2);
 
                 Enseignant enseignant = findOrCreateEnseignant(profNomPrenom);
+
+
                 Ressource ressource = findOrCreateRessource(codeRessource, enseignant);
 
+
                 CM cm = new CM(enseignant, ressource);
+                CMListe.add(cm);
 
                 if (!currentJour.getCreneauxCM().isEmpty()) {
                     currentJour.getCreneauxCM().get(currentJour.getCreneauxCM().size() - 1).getSeances().add(cm);
@@ -129,6 +156,9 @@ public class Edt {
             }
         }
         sc.close();
+        this.groupes=groupeListe;
+        this.td=TDListe;
+        this.cm=CMListe;
     }
 
 
@@ -136,25 +166,30 @@ public class Edt {
         String[] parts = nomPrenom.split(" ");
         String nom = parts[0];
         String prenom = parts.length > 1 ? parts[1] : "";
-
+/*
         for (Enseignant e : enseignants) {
             if (e.getNom().equals(nom) && e.getPrenom().equals(prenom)) {
                 return e;
             }
         }
+
+ */
         Enseignant newEnseignant = new Enseignant(nom, prenom);
-        enseignants.add(newEnseignant);
+        //enseignants.add(newEnseignant);
         return newEnseignant;
     }
 
     private Ressource findOrCreateRessource(String code, Enseignant enseignant) {
+        /*
         for (Ressource r : ressources) {
             if (r.getNom().equals(code)) {
                 return r;
             }
         }
+
+         */
         Ressource newRessource = new Ressource(code, enseignant);
-        ressources.add(newRessource);
+        //ressources.add(newRessource);
         return newRessource;
     }
 
@@ -166,4 +201,6 @@ public class Edt {
     public boolean verifier() {
         return false;
     }
+
+
 }

@@ -9,6 +9,11 @@ import edt.model.time.Jour;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.io.FileNotFoundException;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class EdtTest {
@@ -17,8 +22,7 @@ class EdtTest {
 
     @BeforeEach
     void setUp() {
-        Groupe groupe = new Groupe("G3");
-        edt = new Edt(groupe);
+        edt = new Edt();
     }
     @Test
     void testConstructeurCreeTableauDe52Semaines() {
@@ -51,6 +55,7 @@ class EdtTest {
             assertEquals(5, semaines[i].getJours().size(), "La semaine " + (i + 1) + " doit contenir 5 jours");
         }
     }
+    
 
 
 
@@ -67,7 +72,32 @@ class EdtTest {
     }
 
     @Test
-    void testEdtEstCreeSansErreur() {
+    void testEdtEstCreeSansErreur() throws FileNotFoundException {
+
         assertNotNull(edt);
+        /*
+        //Edt edt=new Edt();
+        edt.importer("doc/exemples-fichiers/config/planning/07.txt");
+        //System.out.println(edt.getEnseignants());
+
+        //assertNotNull(edt.getEnseignants());
+        //assertNotEquals(new ArrayList<>(),edt.getEnseignants());
+
+
+        assertNotNull(edt.getGroupes());
+        assertNotEquals(new ArrayList<>(),edt.getGroupes());
+        System.out.println(edt.getGroupes());
+        //assertNotNull(edt.getRessources());
+        assertNotEquals(new ArrayList<>(),edt.getRessources());
+        System.out.println(edt.getRessources());
+        assertNotNull(edt.getSemaines());
+        assertNotEquals(new ArrayList<>(), edt.getSemaines());
+        System.out.println(Arrays.toString(edt.getSemaines()));
+        */
+
+
+
     }
+    
+    
 }
