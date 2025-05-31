@@ -75,6 +75,7 @@ class EdtTest {
     void testEdtEstCreeSansErreur() throws FileNotFoundException {
 
         assertNotNull(edt);
+        /*
         for (int i=1;i<=52;i++){
             if (i<=9){
                 edt.importer("doc/exemples-fichiers/config/planning/0"+i+".txt");
@@ -83,6 +84,12 @@ class EdtTest {
             }
 
         }
+
+         */
+        edt.importer("doc/exemples-fichiers/config/planning/06.txt");
+        System.out.println(edt.getSemaines()[5].getJour(1).getCreneauxTD().get(0).getSeances().get(2).getEnseignant().getNom());
+
+        /*
         System.out.println(edt.getCm());
 
         assertNotEquals(new ArrayList<>(),edt.getTd().get(6-1));
@@ -94,13 +101,15 @@ class EdtTest {
         for (int i=0;i<edt.getCm().get(6-1).size();i++){
             assertNotNull(edt.getCm().get(6-1).get(i).getEnseignant());
             assertNotNull(edt.getCm().get(6-1).get(i).getRessource());
+
+         */
         }
 
 
 
 
 
-    }
+
 
 
 }

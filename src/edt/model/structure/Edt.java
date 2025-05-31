@@ -6,7 +6,7 @@ import edt.model.planning.*;
 import edt.model.time.*;
 
 
-
+import java.awt.*;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.lang.reflect.Type;
@@ -19,13 +19,13 @@ import java.util.List;
 public class Edt {
     private  Semaine[] semaines;
     private  List<Groupe> groupes;
-    private  List<List<CM>> cm;
-    private  List<List<TD>> td;  // pluriel cohérent
+    private List<Ressource> ressourceList;
+    private List<Enseignant> enseignantList;
 
     public Edt() {
         this.semaines = new Semaine[52];
-        this.td = new ArrayList<>();
-        this.cm = new ArrayList<>();
+        this.ressourceList = new ArrayList<>();
+        this.enseignantList = new ArrayList<>();
     }
 
     public Semaine[] getSemaines() {
@@ -35,15 +35,6 @@ public class Edt {
     public List<Groupe> getGroupes() {
         return groupes;
     }
-
-    public List<List<CM>> getCm() {
-        return cm;
-    }
-
-    public List<List<TD>> getTd() {
-        return td;
-    }
-
     public void exporter() {
         // TODO
     }
@@ -66,13 +57,11 @@ public class Edt {
         Jour currentJour = null;
         List<Groupe> groupeListe =new ArrayList<Groupe>();
         List<CM> CMListe =new ArrayList<CM>();
-        while (this.cm.size() <= 52) {
-            this.cm.add(new ArrayList<>());
-        }
-        List<TD> TDListe =new ArrayList<TD>();
-        while (this.td.size() <= 52) {
-            this.td.add(new ArrayList<>());
-        }
+
+
+
+        Creneau<TD> creneauTdActuel = null;
+        Creneau<CM> creneauCmActuel = null;
 
 
         while (sc.hasNextLine()) {
@@ -117,11 +106,17 @@ public class Edt {
                 int duree = (hFin * 60 + mFin) - (hDebut * 60 + mDebut);
                 duree= duree/60;
                 //System.out.println("--" +hDebut+":"+mDebut+ " " + hFin+":"+mFin +" : "+duree);
+                if (hDebut<=9){
+                    Creneau<CM> creneauCM = new Creneau<>(debut, duree);
+                    creneauCmActuel=creneauCM;
+                    currentJour.getCreneauxCM().add(creneauCM);
+                }else {
+                    Creneau<TD> creneauTD = new Creneau<>(debut, duree);
+                    creneauTdActuel=creneauTD;
+                    currentJour.getCreneauxTD().add(creneauTD);
+                }
 
-                Creneau<TD> creneauTD = new Creneau<>(debut, duree);
-                Creneau<CM> creneauCM = new Creneau<>(debut, duree);
-                currentJour.getCreneauxTD().add(creneauTD);
-                currentJour.getCreneauxCM().add(creneauCM);
+
             }
 
 
@@ -136,14 +131,10 @@ public class Edt {
 
                 Groupe groupe = new Groupe("G" + numGroupe);
                 TD td =new TD(enseignant,ressource,groupe);
-                TDListe.add(td);
 
+                assert creneauTdActuel != null;
+                creneauTdActuel.getSeances().add(td);
 
-
-                if (!currentJour.getCreneauxTD().isEmpty()) {
-                    currentJour.getCreneauxTD().get(currentJour.getCreneauxTD().size() - 1).getSeances().add(td);
-                }
-                //assertNotEquals(new ArrayList<>(),edt.getTd());
             }
 
             else if (mCM.matches() && currentJour != null) {
@@ -158,6 +149,8 @@ public class Edt {
 
                 CM cm = new CM(enseignant, ressource);
                 CMListe.add(cm);
+                assert creneauCmActuel != null;
+                creneauCmActuel.getSeances().add(cm);
 
                 if (!currentJour.getCreneauxCM().isEmpty()) {
                     currentJour.getCreneauxCM().get(currentJour.getCreneauxCM().size() - 1).getSeances().add(cm);
@@ -167,8 +160,9 @@ public class Edt {
         sc.close();
         this.groupes=groupeListe;
         assert currentSemaine != null;
-        this.td.set(currentSemaine.getNumero()-1, TDListe);
-        this.cm.set(currentSemaine.getNumero()-1, CMListe);
+        //currentSemaine.getJours().ge
+        //this.td.set(currentSemaine.getNumero()-1, TDListe);
+        //this.cm.set(currentSemaine.getNumero()-1, CMListe);
     }
 
 
@@ -176,30 +170,30 @@ public class Edt {
         String[] parts = nomPrenom.split(" ");
         String nom = parts[0];
         String prenom = parts.length > 1 ? parts[1] : "";
-/*
-        for (Enseignant e : enseignants) {
+
+        for (Enseignant e : enseignantList) {
             if (e.getNom().equals(nom) && e.getPrenom().equals(prenom)) {
                 return e;
             }
         }
 
- */
+
         Enseignant newEnseignant = new Enseignant(nom, prenom);
-        //enseignants.add(newEnseignant);
+        enseignantList.add(newEnseignant);
         return newEnseignant;
     }
 
     private Ressource findOrCreateRessource(String code, Enseignant enseignant) {
-        /*
-        for (Ressource r : ressources) {
+
+        for (Ressource r : ressourceList) {
             if (r.getNom().equals(code)) {
                 return r;
             }
         }
 
-         */
+
         Ressource newRessource = new Ressource(code, enseignant);
-        //ressources.add(newRessource);
+        ressourceList.add(newRessource);
         return newRessource;
     }
 
