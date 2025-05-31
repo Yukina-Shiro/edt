@@ -9,6 +9,7 @@ import edt.model.time.*;
 
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.lang.reflect.Type;
 import java.util.Scanner;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -18,8 +19,8 @@ import java.util.List;
 public class Edt {
     private  Semaine[] semaines;
     private  List<Groupe> groupes;
-    private  List<CM> cm;
-    private  List<TD> td;  // pluriel cohérent
+    private  List<List<CM>> cm;
+    private  List<List<TD>> td;  // pluriel cohérent
 
     public Edt() {
         this.semaines = new Semaine[52];
@@ -35,11 +36,11 @@ public class Edt {
         return groupes;
     }
 
-    public List<CM> getCm() {
+    public List<List<CM>> getCm() {
         return cm;
     }
 
-    public List<TD> getTd() {
+    public List<List<TD>> getTd() {
         return td;
     }
 
@@ -65,7 +66,13 @@ public class Edt {
         Jour currentJour = null;
         List<Groupe> groupeListe =new ArrayList<Groupe>();
         List<CM> CMListe =new ArrayList<CM>();
+        while (this.cm.size() <= 52) {
+            this.cm.add(new ArrayList<>());
+        }
         List<TD> TDListe =new ArrayList<TD>();
+        while (this.td.size() <= 52) {
+            this.td.add(new ArrayList<>());
+        }
 
 
         while (sc.hasNextLine()) {
@@ -117,6 +124,7 @@ public class Edt {
                 currentJour.getCreneauxCM().add(creneauCM);
             }
 
+
             else if (mTD.matches() && currentJour != null) {
                 int numGroupe = Integer.parseInt(mTD.group(1));
                 String codeRessource = mTD.group(2);
@@ -135,6 +143,7 @@ public class Edt {
                 if (!currentJour.getCreneauxTD().isEmpty()) {
                     currentJour.getCreneauxTD().get(currentJour.getCreneauxTD().size() - 1).getSeances().add(td);
                 }
+                //assertNotEquals(new ArrayList<>(),edt.getTd());
             }
 
             else if (mCM.matches() && currentJour != null) {
@@ -157,8 +166,9 @@ public class Edt {
         }
         sc.close();
         this.groupes=groupeListe;
-        this.td=TDListe;
-        this.cm=CMListe;
+        assert currentSemaine != null;
+        this.td.set(currentSemaine.getNumero()-1, TDListe);
+        this.cm.set(currentSemaine.getNumero()-1, CMListe);
     }
 
 

@@ -55,7 +55,7 @@ class EdtTest {
             assertEquals(5, semaines[i].getJours().size(), "La semaine " + (i + 1) + " doit contenir 5 jours");
         }
     }
-    
+
 
 
 
@@ -75,29 +75,32 @@ class EdtTest {
     void testEdtEstCreeSansErreur() throws FileNotFoundException {
 
         assertNotNull(edt);
-        /*
-        //Edt edt=new Edt();
-        edt.importer("doc/exemples-fichiers/config/planning/07.txt");
-        //System.out.println(edt.getEnseignants());
+        for (int i=1;i<=52;i++){
+            if (i<=9){
+                edt.importer("doc/exemples-fichiers/config/planning/0"+i+".txt");
+            }else {
+                edt.importer("doc/exemples-fichiers/config/planning/"+i+".txt");
+            }
 
-        //assertNotNull(edt.getEnseignants());
-        //assertNotEquals(new ArrayList<>(),edt.getEnseignants());
+        }
+        System.out.println(edt.getCm());
+
+        assertNotEquals(new ArrayList<>(),edt.getTd().get(6-1));
+        assertEquals(new ArrayList<>(),edt.getTd().get(7-1));
+        assertNotEquals(new ArrayList<>(),edt.getCm().get(6-1));
+        assertEquals(new ArrayList<>(),edt.getCm().get(7-1));
+
+        assertNotNull(edt.getCm().get(6-1).getClass());
+        for (int i=0;i<edt.getCm().get(6-1).size();i++){
+            assertNotNull(edt.getCm().get(6-1).get(i).getEnseignant());
+            assertNotNull(edt.getCm().get(6-1).get(i).getRessource());
+        }
 
 
-        assertNotNull(edt.getGroupes());
-        assertNotEquals(new ArrayList<>(),edt.getGroupes());
-        System.out.println(edt.getGroupes());
-        //assertNotNull(edt.getRessources());
-        assertNotEquals(new ArrayList<>(),edt.getRessources());
-        System.out.println(edt.getRessources());
-        assertNotNull(edt.getSemaines());
-        assertNotEquals(new ArrayList<>(), edt.getSemaines());
-        System.out.println(Arrays.toString(edt.getSemaines()));
-        */
 
 
 
     }
-    
-    
+
+
 }
