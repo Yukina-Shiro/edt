@@ -63,10 +63,10 @@ class EdtTest {
 
 
 
-    @Test
-    void testGenererRetourneFalse() {
-        assertFalse(edt.generer());
-    }
+    //@Test
+    //void testGenererRetourneFalse() {
+      //  assertFalse(edt.generer());
+    //}
 
     @Test
     void testVerifierRetourneFalse() {
@@ -200,10 +200,10 @@ class EdtTest {
     }
 
     @Test
-    void testEdtEstCreeSansErreur() throws FileNotFoundException {
+    void testEdtEstCreeSansErreur() throws IOException {
 
         assertNotNull(edt);
-        /*
+
         for (int i=1;i<=52;i++){
             if (i<=9){
                 edt.importer("doc/exemples-fichiers/config/planning/0"+i+".txt");
@@ -213,9 +213,11 @@ class EdtTest {
 
         }
 
-         */
-        edt.importer("doc/exemples-fichiers/config/planning/06.txt");
-        System.out.println(edt.getSemaines()[5].getJour(1).getCreneauxTD().get(0).getSeances().get(2).getEnseignant().getNom());
+
+        //edt.importer("doc/exemples-fichiers/config/planning/06.txt");
+        System.out.println(edt.getSemaines()[5].getJour(1).getCreneauxTD());
+        Groupe groupe=edt.getGroupes().get(0);
+        edt.generer(groupe,edt.getSemaines()[5]);
 
         /*
         System.out.println(edt.getCm());
