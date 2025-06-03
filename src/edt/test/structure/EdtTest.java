@@ -13,6 +13,8 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -215,9 +217,9 @@ class EdtTest {
 
 
         //edt.importer("doc/exemples-fichiers/config/planning/06.txt");
-        System.out.println(edt.getSemaines()[5].getJour(1).getCreneauxTD());
-        Groupe groupe=edt.getGroupes().get(0);
-        edt.generer(edt.getSemaines()[5]);
+
+
+
 
         /*
         System.out.println(edt.getCm());
@@ -234,6 +236,46 @@ class EdtTest {
 
          */
         }
+
+    @Test
+    void testExport() throws IOException {
+        for (int i=1;i<=52;i++){
+            if (i<=9){
+                edt.importer("doc/exemples-fichiers/config/planning/0"+i+".txt");
+            }else {
+                edt.importer("doc/exemples-fichiers/config/planning/"+i+".txt");
+            }
+
+
+        }
+        edt.exporter("Test");
+
+
+        for (int i=1;i<=52;i++){
+            if (i<=9){
+                List<String> lines1 = Files.readAllLines(Paths.get("doc/exemples-fichiers/config/planning/0"+i+".txt"));
+                List<String> lines2 = Files.readAllLines(Paths.get("Test0"+i+".txt"));
+                assertEquals(lines1, lines2, "Les fichiers sont différents.");
+            }else {
+                List<String> lines1 = Files.readAllLines(Paths.get("doc/exemples-fichiers/config/planning/"+i+".txt"));
+                List<String> lines2 = Files.readAllLines(Paths.get("Test"+i+".txt"));
+                assertEquals(lines1, lines2, "Les fichiers sont différents.");
+            }
+        }
+    }
+
+    @Test
+    void testgenerer() throws IOException {
+        for (int i=1;i<=52;i++){
+            if (i<=9){
+                edt.importer("doc/exemples-fichiers/config/planning/0"+i+".txt");
+            }else {
+                edt.importer("doc/exemples-fichiers/config/planning/"+i+".txt");
+            }
+        }
+
+
+    }
 
 
 
