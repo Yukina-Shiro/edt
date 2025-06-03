@@ -217,7 +217,7 @@ class EdtTest {
         //edt.importer("doc/exemples-fichiers/config/planning/06.txt");
         System.out.println(edt.getSemaines()[5].getJour(1).getCreneauxTD());
         Groupe groupe=edt.getGroupes().get(0);
-        edt.generer(groupe,edt.getSemaines()[5]);
+        edt.generer(edt.getSemaines()[5]);
 
         /*
         System.out.println(edt.getCm());
