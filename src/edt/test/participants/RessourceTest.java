@@ -52,6 +52,7 @@ class RessourceTest {
         Enseignant e2 = new Enseignant("Dupont", "Henry");
         List<Enseignant> enseignants = Arrays.asList(e1, e2);
 
+        
         ressource.setEnseignants(enseignants);
         assertEquals(2, ressource.getEnseignants().size());
         assertTrue(ressource.getEnseignants().contains(e1));

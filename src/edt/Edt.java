@@ -1,4 +1,8 @@
 package edt;
+import java.io.File;  // Import the File class
+import java.io.FileNotFoundException;  // Import this class to handle errors
+import java.util.Scanner; // Import the Scanner class to read text files
+import edt.model.planning.*;
 
 public class Edt {
 
@@ -44,6 +48,34 @@ public class Edt {
 
     private static void creerEmploiDuTemps() {
         // TODO : à implémenter
+        System.out.println("Création d'un nouvel emploi du temps...");
+    }
+    
+    private static void importerEmploiDuTemps(File emploiDuTempsFichier) throws FileNotFoundException {
+    	Scanner scanner = new Scanner(emploiDuTempsFichier);
+    	Semaine s;
+    	JourSemaines j;
+    	
+    	
+    	
+    	while(scanner.hasNextLine()) {
+    		
+    		if (scanner.hasNext("# semaine ")) {
+    			s=new Semaine(scanner.nextInt());
+    		}
+    		if (scanner.hasNext("## ")) {
+    			//j=(scanner.next());
+    		}
+    		if (scanner.hasNext("* ")) {
+    			//j=(scanner.next());
+    		}
+    		
+    		System.out.println(scanner.nextLine());
+			//new Enseignant(scanner.nextLine());
+		}
+    	
+    	
+    	scanner.close();
         System.out.println("Création d'un nouvel emploi du temps...");
     }
 

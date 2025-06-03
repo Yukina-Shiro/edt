@@ -41,4 +41,12 @@ public class Semaine {
     public void setJour(int index, Jour jour) {
         this.jours[index] = jour;
     }
+
+    @Override
+    public String toString() {
+        return "Semaine{" +
+                "jours=" + Arrays.toString(jours) +
+                ", numero=" + numero +
+                '}';
+    }
 }
