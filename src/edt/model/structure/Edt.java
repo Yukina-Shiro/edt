@@ -217,7 +217,7 @@ public class Edt {
         creneaux.add(newCreneau);
         return newCreneau;
     }
-    public void generer(Semaine s) {
+    public void afficher(Semaine s) {
 
         System.out.println("# semaine " + s.getNumero());
 
@@ -298,7 +298,7 @@ public class Edt {
             }
         }
     }
-    public void generer(Groupe g, Semaine semaine) {
+    public void afficher(Groupe g, Semaine semaine) {
         System.out.println(semaine.getNumero());
         CM seanceTabCM[]=new CM[25];
         TD seanceTabTD[]=new TD[25];
@@ -455,16 +455,134 @@ public class Edt {
                     for (TD seance : creneauTD.getSeances()){
                         fw.write("\n    TD-"+seance.getGroupe().getNom()+" "+seance.getRessource().getNom()+" ("+seance.getEnseignant().getNom()+" "+seance.getEnseignant().getPrenom()+")");
                     }
-
-
                 }
-
-
             }
             fw.close();
         }
+    }
+
+
+    public void generer(String path) throws FileNotFoundException {
+        File file = new File(path);
+        Scanner sc = new Scanner(file);
+        List<List<Seance>> listeSeanceRessource;
+        List<Integer> listeNombreTD = new ArrayList<>();
+        List<Integer> listeNombreCM = new ArrayList<>();
+        List<Ressource> listeRessource = new ArrayList<>();
+        Ressource ressourceActuelle =null;
+        String nomRessource=null;
+        Scanner scanTemporaire;
+        List<Integer> ordre=new ArrayList<>();
+        int r=-1;
+
+        if (!sc.hasNextLine()) {
+            sc.close();
+            throw new IllegalArgumentException("Le fichier est vide");
+        }
+
+        Pattern PRessource = Pattern.compile("\\[([A-Z]\\d{3})\\]\\s?");
+        Pattern PSemaine = Pattern.compile("semaines:\\s*(.+)");
+        Pattern PNom = Pattern.compile("nom:\\s*(.+)");
+        Pattern PTD = Pattern.compile("TD:\\s*(.+)");
+        Pattern PCM = Pattern.compile("CM:\\s*(.+)");
+        Pattern PResponsable = Pattern.compile("responsable:\\s*(.+)");
+        Pattern PIntervenants = Pattern.compile("intervenants:\\s*(.+)");
+
+
+        Semaine currentSemaine = null;
+        Jour currentJour = null;
+
+        Creneau<TD> creneauTdActuel = null;
+        Creneau<CM> creneauCmActuel = null;
+
+        while (sc.hasNextLine()) {
+            String line = sc.nextLine().trim();
+            if (line.isEmpty()) continue;
+
+            try {
+                Matcher mRessource = PRessource.matcher(line);
+                Matcher mNom = PNom.matcher(line);
+                Matcher mSemaine = PSemaine.matcher(line);
+                Matcher mTD = PTD.matcher(line);
+                Matcher mCM = PCM.matcher(line);
+                Matcher mResponsable = PResponsable.matcher(line);
+                Matcher mIntervenants = PIntervenants.matcher(line);
+
+                System.out.println(line);
+                if (mRessource.matches()) {
+                    nomRessource=mRessource.group(1);
+                    r+=1;
+
+                } else if (mNom.matches()){
+                    ressourceActuelle= new Ressource(mNom.group(1),null);
+                    listeRessource.add(ressourceActuelle);
+
+                }else if (mSemaine.matches()){
+                    scanTemporaire=new Scanner(mSemaine.group(1));
+                    scanTemporaire.useDelimiter("[,\\s]+");
+
+                    while (scanTemporaire.hasNext()){
+                        listeRessource.get(r).getSemainesPrevues().add(scanTemporaire.nextInt());
+                    }
+
+
+                } else if (mTD.matches()){
+                    listeNombreTD.add(Integer.valueOf(mTD.group(1)));
+
+
+                } else if (mCM.matches()){
+                    listeNombreCM.add(Integer.valueOf(mCM.group(1)));
+
+
+                } else if (mResponsable.matches()){
+                    String[] infoProfesseur = mResponsable.group(1).trim().split(" ",2);
+                    listeRessource.get(r).setEnseignant(new Enseignant(infoProfesseur[0],infoProfesseur[1]));
+
+                } else if (mIntervenants.matches()){
+                    scanTemporaire=new Scanner(mIntervenants.group(1));
+                    scanTemporaire.useDelimiter("[,\\s]+");
+                    while (scanTemporaire.hasNext()){
+                        listeRessource.get(r).getEnseignants().add(new Enseignant(scanTemporaire.next(),scanTemporaire.next()));
+                    }
+
+                }else {
+                    throw new IllegalArgumentException("Ligne non reconnue : " + line);
+                }
+
+            } catch (Exception e) {
+                sc.close();
+                throw new IllegalArgumentException("Erreur à la ligne : " + line + " - " + e.getMessage(), e);
+            }
+
+        }
+
+        if (ressourceActuelle == null) {
+            throw new IllegalArgumentException("Aucune semaine trouvée dans le fichier");
+        }
+
+        sc.close();
+        for (int i=0; i<listeRessource.size();i++){
+            ordre.add(i);
+        }
+
+        for (int i = 0; i < listeRessource.size() - 1; i++) {
+            int maxIndex = i;
+            for (int j = i + 1; j < listeRessource.size(); j++) {
+                if (listeRessource.get(ordre.get(j)).getSemainesPrevues().size() > listeRessource.get(ordre.get(maxIndex)).getSemainesPrevues().size()) {
+                    maxIndex = j;
+                }
+            }
+
+            int temp = ordre.get(i);
+            ordre.set(i, ordre.get(maxIndex));
+            ordre.set(maxIndex, temp);
+        }
+        //System.out.println(ordre);
+
+
 
     }
+
 
 }
 

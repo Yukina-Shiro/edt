@@ -66,8 +66,8 @@ class EdtTest {
 
 
     //@Test
-    //void testGenererRetourneFalse() {
-      //  assertFalse(edt.generer());
+    //void testafficherRetourneFalse() {
+      //  assertFalse(edt.afficher());
     //}
 
     @Test
@@ -265,7 +265,7 @@ class EdtTest {
     }
 
     @Test
-    void testgenerer() throws IOException {
+    void testafficher() throws IOException {
         for (int i=1;i<=52;i++){
             if (i<=9){
                 edt.importer("doc/exemples-fichiers/config/planning/0"+i+".txt");
@@ -273,8 +273,13 @@ class EdtTest {
                 edt.importer("doc/exemples-fichiers/config/planning/"+i+".txt");
             }
         }
+        edt.afficher(edt.getSemaines()[5]);
+    }
 
+    @Test
+    void testGenerer() throws IOException {
 
+        edt.generer("doc/exemples-fichiers/config/ressources.txt");
     }
 
 
