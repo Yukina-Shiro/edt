@@ -280,6 +280,8 @@ class EdtTest {
     void testGenerer() throws IOException {
 
         edt.generer("doc/exemples-fichiers/config/ressources.txt");
+        edt.afficher(edt.getSemaines()[10]);
+        //System.out.println(edt.getSemaines()[10]);
     }
 
 

@@ -474,6 +474,19 @@ public class Edt {
         Scanner scanTemporaire;
         List<Integer> ordre=new ArrayList<>();
         int r=-1;
+        Semaine semaineActuelle =null;
+        int TDParSemaine =0;
+        int CMParSemaine =0;
+        int tParCreneau;
+        Groupe groupeActuel;
+        Heure h1=new Heure(8,0);
+        Heure h2=new Heure(9,0);
+        Heure h3=new Heure(10,15);
+        Heure h4=new Heure(13,30);
+        Heure h5=new Heure(15,45);
+
+
+
 
         if (!sc.hasNextLine()) {
             sc.close();
@@ -508,7 +521,7 @@ public class Edt {
                 Matcher mResponsable = PResponsable.matcher(line);
                 Matcher mIntervenants = PIntervenants.matcher(line);
 
-                System.out.println(line);
+                //System.out.println(line);
                 if (mRessource.matches()) {
                     nomRessource=mRessource.group(1);
                     r+=1;
@@ -577,7 +590,94 @@ public class Edt {
             ordre.set(i, ordre.get(maxIndex));
             ordre.set(maxIndex, temp);
         }
-        //System.out.println(ordre);
+
+
+
+
+        for (int ressource : ordre){
+            //System.out.println(ressource);
+            //System.out.println("passage");
+
+            for (int semaine : listeRessource.get(ressource).getSemainesPrevues()){
+                CMParSemaine=listeNombreCM.get(ressource);
+
+                if (this.semaines[semaine]==null){
+                    semaineActuelle =new Semaine(semaine);
+                    for (int i=0;i<5;i++){
+
+                        semaineActuelle.setJour(i,new Jour(JourSemaines.values()[i]));
+
+                        semaineActuelle.getJour(i).getCreneauxCM().add(new Creneau<>(h1,1));
+                        semaineActuelle.getJour(i).getCreneauxCM().add(new Creneau<>(h2,1));
+                        semaineActuelle.getJour(i).getCreneauxTD().add(new Creneau<>(h3,2));
+                        semaineActuelle.getJour(i).getCreneauxTD().add(new Creneau<>(h4,2));
+                        semaineActuelle.getJour(i).getCreneauxTD().add(new Creneau<>(h5,2));
+
+
+
+                    }
+                }else {
+                    semaineActuelle=this.semaines[semaine];
+                }
+
+
+                for (Jour j : semaineActuelle.getJours()){
+                    //System.out.println(j);
+
+
+                    for (Creneau c : j.getCreneauxCM()){
+                        //System.out.println(c.getSeances());
+                        if (c.getSeances().isEmpty() && CMParSemaine!=0){
+                            c.getSeances().add(new CM(listeRessource.get(ressource).getEnseignant(),listeRessource.get(ressource)));
+                            CMParSemaine--;
+                            //System.out.println(c.getSeances());
+                        }
+                    }
+                }
+
+
+                for (int i=0;i<listeRessource.get(ressource).getEnseignants().size();i++){
+                    TDParSemaine=listeNombreTD.get(ressource);
+                    for (Jour j : semaineActuelle.getJours()){
+
+                        groupeActuel = new Groupe("G" + (i + 1));
+                        this.groupes.add(groupeActuel);
+
+                        for (Creneau c : j.getCreneauxTD()) {
+                            if (TDParSemaine != 0) {
+                                tParCreneau = 0;
+                                if (c.getSeances().isEmpty()) {
+                                    c.getSeances().add(new TD(listeRessource.get(ressource).getEnseignants().get(i), listeRessource.get(ressource), groupeActuel));
+                                    TDParSemaine--;
+                                } else {
+
+                                    for (Object o : c.getSeances()){
+                                        TD sce = (TD) o;
+
+                                        if (sce.getGroupe().getNom().equals(groupeActuel.getNom()) || (sce.getEnseignant().getNom().equals(listeRessource.get(ressource).getEnseignants().get(i).getNom()) && sce.getEnseignant().getPrenom().equals(listeRessource.get(ressource).getEnseignants().get(i).getPrenom()))){
+                                            tParCreneau=1;
+                                        }
+                                    }
+
+
+                                    if (tParCreneau==0){
+
+                                        c.getSeances().add(new TD(listeRessource.get(ressource).getEnseignants().get(i),listeRessource.get(ressource),groupeActuel));
+                                        //System.out.println(c.getSeances());
+                                        TDParSemaine--;
+                                    }
+
+
+                                    //System.out.println(c.getSeances().get(0));
+                                }
+                            }
+                        }
+                    }
+                }
+                this.semaines[semaine]=semaineActuelle;
+            }
+            this.ressourceList.add(listeRessource.get(ressource));
+        }
 
 
 
