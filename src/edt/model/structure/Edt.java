@@ -629,7 +629,7 @@ public class Edt {
                         //System.out.println(c.getSeances());
                         if (c.getSeances().isEmpty() && CMParSemaine!=0){
                             c.getSeances().add(new CM(listeRessource.get(ressource).getEnseignant(),listeRessource.get(ressource)));
-                            CMParSemaine--;
+                            CMParSemaine-=c.getDuree();
                             //System.out.println(c.getSeances());
                         }
                     }
@@ -664,7 +664,7 @@ public class Edt {
 
                                         c.getSeances().add(new TD(listeRessource.get(ressource).getEnseignants().get(i),listeRessource.get(ressource),groupeActuel));
                                         //System.out.println(c.getSeances());
-                                        TDParSemaine--;
+                                        TDParSemaine-=c.getDuree();
                                     }
 
 
