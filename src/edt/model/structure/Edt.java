@@ -11,23 +11,21 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileWriter;
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Scanner;
+import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class Edt {
     private final Semaine[] semaines;
-    private final List<Groupe> groupes;
+    private final List<Groupe> groupes=importerGroupe();
     private final List<Ressource> ressourceList;
-    private final List<Enseignant> enseignantList;
+    private final List<Enseignant> enseignantList = importerEnseignant();
 
-    public Edt() {
-        this.groupes = new ArrayList<>();
+
+    public Edt() throws FileNotFoundException {
         this.semaines = new Semaine[52];
         this.ressourceList = new ArrayList<>();
-        this.enseignantList = new ArrayList<>();
+
     }
 
     public Semaine[] getSemaines() {
@@ -171,15 +169,14 @@ public class Edt {
         String nom = parts[0];
         String prenom = parts.length > 1 ? parts[1] : "";
 
+
         for (Enseignant e : enseignantList) {
             if (e.getNom().equals(nom) && e.getPrenom().equals(prenom)) {
                 return e;
             }
         }
+        throw new NoSuchElementException("Aucun enseignant de ce nom dans les fichiers");
 
-        Enseignant newEnseignant = new Enseignant(nom, prenom);
-        enseignantList.add(newEnseignant);
-        return newEnseignant;
     }
 
     private Ressource findOrCreateRessource(String code, Enseignant enseignant) {
@@ -201,9 +198,7 @@ public class Edt {
             }
         }
 
-        Groupe newGroupe = new Groupe(nom);
-        groupes.add(newGroupe);
-        return newGroupe;
+        throw new NoSuchElementException("Aucun groupe de ce nom dans les fichiers");
     }
 
     private <T extends Seance> Creneau<T> findOrCreateCreneau(List<Creneau<T>> creneaux, Heure debut, int duree) {
@@ -217,146 +212,147 @@ public class Edt {
         creneaux.add(newCreneau);
         return newCreneau;
     }
+
     public void afficher(Semaine s) {
 
         System.out.println("# semaine " + s.getNumero());
 
         for (Jour jour : s.getJours()) {
             System.out.println("\n## " + jour.getJoursSemaine());
-            for (Creneau<CM> creneauCM : jour.getCreneauxCM()){
+            for (Creneau<CM> creneauCM : jour.getCreneauxCM()) {
                 String heuredebutString;
-                if (creneauCM.getDebut().getHeure()<10){
-                    if (creneauCM.getDebut().getMinute()<10){
-                        heuredebutString=("  * 0" + creneauCM.getDebut().getHeure()+":"+"0" + creneauCM.getDebut().getMinute()+" - ");
-                    }else {
-                        heuredebutString=("  * 0" + creneauCM.getDebut().getHeure()+":"+creneauCM.getDebut().getMinute()+" - ");
+                if (creneauCM.getDebut().getHeure() < 10) {
+                    if (creneauCM.getDebut().getMinute() < 10) {
+                        heuredebutString = ("  * 0" + creneauCM.getDebut().getHeure() + ":" + "0" + creneauCM.getDebut().getMinute() + " - ");
+                    } else {
+                        heuredebutString = ("  * 0" + creneauCM.getDebut().getHeure() + ":" + creneauCM.getDebut().getMinute() + " - ");
                     }
-                }else {
-                    if (creneauCM.getDebut().getMinute()<10){
-                        heuredebutString=("  * " + creneauCM.getDebut().getHeure()+":"+"0" + creneauCM.getDebut().getMinute()+" - ");
-                    }else {
-                        heuredebutString=("  * " + creneauCM.getDebut().getHeure()+":"+creneauCM.getDebut().getMinute()+" - ");
-                    }
-                }
-                if ((creneauCM.getDebut().getHeure()+creneauCM.getDuree())<10){
-
-                    if (creneauCM.getDebut().getMinute()<10){
-                        System.out.println(heuredebutString+"0" + (creneauCM.getDebut().getHeure()+creneauCM.getDuree())+":"+"0" + creneauCM.getDebut().getMinute());
-                    }else {
-                        System.out.println(heuredebutString+"0" + (creneauCM.getDebut().getHeure()+creneauCM.getDuree())+":"+creneauCM.getDebut().getMinute());
-                    }
-                }else {
-
-                    if (creneauCM.getDebut().getMinute()<10){
-                        System.out.println(heuredebutString+(creneauCM.getDebut().getHeure()+creneauCM.getDuree())+":"+"0" + creneauCM.getDebut().getMinute());
-                    }else {
-                        System.out.println(heuredebutString+(creneauCM.getDebut().getHeure()+creneauCM.getDuree())+":"+creneauCM.getDebut().getMinute());
+                } else {
+                    if (creneauCM.getDebut().getMinute() < 10) {
+                        heuredebutString = ("  * " + creneauCM.getDebut().getHeure() + ":" + "0" + creneauCM.getDebut().getMinute() + " - ");
+                    } else {
+                        heuredebutString = ("  * " + creneauCM.getDebut().getHeure() + ":" + creneauCM.getDebut().getMinute() + " - ");
                     }
                 }
-                for (CM seance : creneauCM.getSeances()){
-                    System.out.println("    CM "+seance.getRessource().getNom()+" ("+seance.getEnseignant().getNom()+" "+seance.getEnseignant().getPrenom()+")");
+                if ((creneauCM.getDebut().getHeure() + creneauCM.getDuree()) < 10) {
+
+                    if (creneauCM.getDebut().getMinute() < 10) {
+                        System.out.println(heuredebutString + "0" + (creneauCM.getDebut().getHeure() + creneauCM.getDuree()) + ":" + "0" + creneauCM.getDebut().getMinute());
+                    } else {
+                        System.out.println(heuredebutString + "0" + (creneauCM.getDebut().getHeure() + creneauCM.getDuree()) + ":" + creneauCM.getDebut().getMinute());
+                    }
+                } else {
+
+                    if (creneauCM.getDebut().getMinute() < 10) {
+                        System.out.println(heuredebutString + (creneauCM.getDebut().getHeure() + creneauCM.getDuree()) + ":" + "0" + creneauCM.getDebut().getMinute());
+                    } else {
+                        System.out.println(heuredebutString + (creneauCM.getDebut().getHeure() + creneauCM.getDuree()) + ":" + creneauCM.getDebut().getMinute());
+                    }
+                }
+                for (CM seance : creneauCM.getSeances()) {
+                    System.out.println("    CM " + seance.getRessource().getNom() + " (" + seance.getEnseignant().getNom() + " " + seance.getEnseignant().getPrenom() + ")");
                 }
             }
 
-            for (Creneau<TD> creneauTD : jour.getCreneauxTD()){
+            for (Creneau<TD> creneauTD : jour.getCreneauxTD()) {
                 String heuredebutString;
-                if (creneauTD.getDebut().getHeure()<10){
+                if (creneauTD.getDebut().getHeure() < 10) {
 
-                    if (creneauTD.getDebut().getMinute()<10){
-                        heuredebutString=("  * 0" + creneauTD.getDebut().getHeure()+":"+"0" + creneauTD.getDebut().getMinute()+" - ");
-                    }else {
-                        heuredebutString=("  * 0" + creneauTD.getDebut().getHeure()+":"+creneauTD.getDebut().getMinute()+" - ");
+                    if (creneauTD.getDebut().getMinute() < 10) {
+                        heuredebutString = ("  * 0" + creneauTD.getDebut().getHeure() + ":" + "0" + creneauTD.getDebut().getMinute() + " - ");
+                    } else {
+                        heuredebutString = ("  * 0" + creneauTD.getDebut().getHeure() + ":" + creneauTD.getDebut().getMinute() + " - ");
                     }
-                }else {
+                } else {
 
-                    if (creneauTD.getDebut().getMinute()<10){
-                        heuredebutString=("  * " + creneauTD.getDebut().getHeure()+":"+"0" + creneauTD.getDebut().getMinute()+" - ");
-                    }else {
-                        heuredebutString=("  * " + creneauTD.getDebut().getHeure()+":"+creneauTD.getDebut().getMinute()+" - ");
-                    }
-                }
-                if ((creneauTD.getDebut().getHeure()+creneauTD.getDuree())<10){
-
-                    if (creneauTD.getDebut().getMinute()<10){
-                        System.out.println(heuredebutString+"0" + (creneauTD.getDebut().getHeure()+creneauTD.getDuree())+":"+"0" + creneauTD.getDebut().getMinute());
-                    }else {
-                        System.out.println(heuredebutString+"0" + (creneauTD.getDebut().getHeure()+creneauTD.getDuree())+":"+creneauTD.getDebut().getMinute().toString());
-                    }
-                }else {
-
-                    if (creneauTD.getDebut().getMinute()<10){
-                        System.out.println(heuredebutString+(creneauTD.getDebut().getHeure()+creneauTD.getDuree())+":"+"0" + creneauTD.getDebut().getMinute());
-                    }else {
-                        System.out.println(heuredebutString+(creneauTD.getDebut().getHeure()+creneauTD.getDuree())+":"+creneauTD.getDebut().getMinute().toString());
+                    if (creneauTD.getDebut().getMinute() < 10) {
+                        heuredebutString = ("  * " + creneauTD.getDebut().getHeure() + ":" + "0" + creneauTD.getDebut().getMinute() + " - ");
+                    } else {
+                        heuredebutString = ("  * " + creneauTD.getDebut().getHeure() + ":" + creneauTD.getDebut().getMinute() + " - ");
                     }
                 }
-                for (TD seance : creneauTD.getSeances()){
-                    System.out.println("    TD-"+seance.getGroupe().getNom()+" "+seance.getRessource().getNom()+" ("+seance.getEnseignant().getNom()+" "+seance.getEnseignant().getPrenom()+")");
+                if ((creneauTD.getDebut().getHeure() + creneauTD.getDuree()) < 10) {
+
+                    if (creneauTD.getDebut().getMinute() < 10) {
+                        System.out.println(heuredebutString + "0" + (creneauTD.getDebut().getHeure() + creneauTD.getDuree()) + ":" + "0" + creneauTD.getDebut().getMinute());
+                    } else {
+                        System.out.println(heuredebutString + "0" + (creneauTD.getDebut().getHeure() + creneauTD.getDuree()) + ":" + creneauTD.getDebut().getMinute().toString());
+                    }
+                } else {
+
+                    if (creneauTD.getDebut().getMinute() < 10) {
+                        System.out.println(heuredebutString + (creneauTD.getDebut().getHeure() + creneauTD.getDuree()) + ":" + "0" + creneauTD.getDebut().getMinute());
+                    } else {
+                        System.out.println(heuredebutString + (creneauTD.getDebut().getHeure() + creneauTD.getDuree()) + ":" + creneauTD.getDebut().getMinute().toString());
+                    }
+                }
+                for (TD seance : creneauTD.getSeances()) {
+                    System.out.println("    TD-" + seance.getGroupe().getNom() + " " + seance.getRessource().getNom() + " (" + seance.getEnseignant().getNom() + " " + seance.getEnseignant().getPrenom() + ")");
                 }
 
 
             }
         }
     }
+
     public void afficher(Groupe g, Semaine semaine) {
         System.out.println(semaine.getNumero());
-        CM seanceTabCM[]=new CM[25];
-        TD seanceTabTD[]=new TD[25];
-        String seanceTabString[]=new String[25];
-        String creneauListString[]={"08:00 - 09:00","09:00 - 10:00","10:15 - 12:15","13:30 - 15:30","15:45 - 17:45"};
-        int j=0;
-        System.out.println("Planning de la semaine "+semaine.getNumero()+" pour le groupe "+g.getNom()+" :");
+        CM[] seanceTabCM = new CM[25];
+        TD[] seanceTabTD = new TD[25];
+        String[] seanceTabString = new String[25];
+        String[] creneauListString = {"08:00 - 09:00", "09:00 - 10:00", "10:15 - 12:15", "13:30 - 15:30", "15:45 - 17:45"};
+        int j = 0;
+        System.out.println("Planning de la semaine " + semaine.getNumero() + " pour le groupe " + g.getNom() + " :");
         System.out.println("+-----------------------------------------------------------------------------------------------------+");
         System.out.println("|    Créneau     |     LUNDI      |     MARDI      |    MERCREDI    |     JEUDI      |    VENDREDI    |");
         System.out.println("+-----------------------------------------------------------------------------------------------------+");
-        for (Jour jour : semaine.getJours()){
+        for (Jour jour : semaine.getJours()) {
             //System.out.println(jour.getJoursSemaine().toString());
             //System.out.println(jour.getCreneauxCM());
-            for ( Creneau<CM> creneauCM: jour.getCreneauxCM()){
+            for (Creneau<CM> creneauCM : jour.getCreneauxCM()) {
                 //System.out.println(creneauCM);
-                if (creneauCM.getSeances().equals(new ArrayList<Seance>())){
+                if (creneauCM.getSeances().equals(new ArrayList<Seance>())) {
                     j++;
-                } else for (CM s : creneauCM.getSeances()){
+                } else for (CM s : creneauCM.getSeances()) {
                     //System.out.println(s);
-                    seanceTabCM[j]=s;
+                    seanceTabCM[j] = s;
                     j++;
                 }
             }
 
-            for ( Creneau<TD> creneauTD: jour.getCreneauxTD()){
-                int t=0;
-                for (TD s : creneauTD.getSeances()){
-                    if (s.getGroupe()==g){
-                        seanceTabTD[j]=s;
+            for (Creneau<TD> creneauTD : jour.getCreneauxTD()) {
+                int t = 0;
+                for (TD s : creneauTD.getSeances()) {
+                    if (s.getGroupe() == g) {
+                        seanceTabTD[j] = s;
                         j++;
-                        t=1;
+                        t = 1;
                     }
                 }
-                if (t==0){
+                if (t == 0) {
                     j++;
                 }
             }
 
         }
-        for(int i=0; i<25;i++){
-            if (seanceTabCM[i]==null){
-                if (seanceTabTD[i]==null){
-                    seanceTabString[i]="       ";
-                }else {
-                    seanceTabString[i]="TD "+seanceTabTD[i].getRessource().getNom();
+        for (int i = 0; i < 25; i++) {
+            if (seanceTabCM[i] == null) {
+                if (seanceTabTD[i] == null) {
+                    seanceTabString[i] = "       ";
+                } else {
+                    seanceTabString[i] = "TD " + seanceTabTD[i].getRessource().getNom();
                 }
-            }else {
-                seanceTabString[i]="CM "+seanceTabCM[i].getRessource().getNom();
+            } else {
+                seanceTabString[i] = "CM " + seanceTabCM[i].getRessource().getNom();
             }
         }
-        for (int i=0;i<5;i++){
-            System.out.println("| "+creneauListString[i]+"  |     "+seanceTabString[i]+"    |     "+seanceTabString[i+5]+"    |     "+seanceTabString[i+10]+"    |     "+seanceTabString[i+15]+"    |     "+seanceTabString[i+20]+"    |");
+        for (int i = 0; i < 5; i++) {
+            System.out.println("| " + creneauListString[i] + "  |     " + seanceTabString[i] + "    |     " + seanceTabString[i + 5] + "    |     " + seanceTabString[i + 10] + "    |     " + seanceTabString[i + 15] + "    |     " + seanceTabString[i + 20] + "    |");
             System.out.println("+-----------------------------------------------------------------------------------------------------+");
         }
-        for(int i=0; i<25;i++){
+        for (int i = 0; i < 25; i++) {
             System.out.println(seanceTabString[i]);
         }
-
 
 
     }
@@ -385,75 +381,75 @@ public class Edt {
             for (Jour jour : s.getJours()) {
                 fw.write("\n");
                 fw.write("\n## " + jour.getJoursSemaine());
-                for (Creneau<CM> creneauCM : jour.getCreneauxCM()){
-                    if (creneauCM.getDebut().getHeure()<10){
-                        fw.write("\n  * 0" + creneauCM.getDebut().getHeure()+":");
-                        if (creneauCM.getDebut().getMinute()<10){
-                            fw.write("0" + creneauCM.getDebut().getMinute()+" - ");
-                        }else {
-                            fw.write(creneauCM.getDebut().getMinute()+" - ");
+                for (Creneau<CM> creneauCM : jour.getCreneauxCM()) {
+                    if (creneauCM.getDebut().getHeure() < 10) {
+                        fw.write("\n  * 0" + creneauCM.getDebut().getHeure() + ":");
+                        if (creneauCM.getDebut().getMinute() < 10) {
+                            fw.write("0" + creneauCM.getDebut().getMinute() + " - ");
+                        } else {
+                            fw.write(creneauCM.getDebut().getMinute() + " - ");
                         }
-                    }else {
-                        fw.write("\n  * " + creneauCM.getDebut().getHeure()+":");
-                        if (creneauCM.getDebut().getMinute()<10){
-                            fw.write("0" + creneauCM.getDebut().getMinute()+" - ");
-                        }else {
-                            fw.write(creneauCM.getDebut().getMinute()+" - ");
-                        }
-                    }
-                    if ((creneauCM.getDebut().getHeure()+creneauCM.getDuree())<10){
-                        fw.write("0" + (creneauCM.getDebut().getHeure()+creneauCM.getDuree())+":");
-                        if (creneauCM.getDebut().getMinute()<10){
-                            fw.write("0" + creneauCM.getDebut().getMinute());
-                        }else {
-                            fw.write(creneauCM.getDebut().getMinute());
-                        }
-                    }else {
-                        fw.write((creneauCM.getDebut().getHeure()+creneauCM.getDuree())+":");
-                        if (creneauCM.getDebut().getMinute()<10){
-                            fw.write("0" + creneauCM.getDebut().getMinute());
-                        }else {
-                            fw.write(creneauCM.getDebut().getMinute());
+                    } else {
+                        fw.write("\n  * " + creneauCM.getDebut().getHeure() + ":");
+                        if (creneauCM.getDebut().getMinute() < 10) {
+                            fw.write("0" + creneauCM.getDebut().getMinute() + " - ");
+                        } else {
+                            fw.write(creneauCM.getDebut().getMinute() + " - ");
                         }
                     }
-                    for (CM seance : creneauCM.getSeances()){
-                        fw.write("\n    CM "+seance.getRessource().getNom()+" ("+seance.getEnseignant().getNom()+" "+seance.getEnseignant().getPrenom()+")");
+                    if ((creneauCM.getDebut().getHeure() + creneauCM.getDuree()) < 10) {
+                        fw.write("0" + (creneauCM.getDebut().getHeure() + creneauCM.getDuree()) + ":");
+                        if (creneauCM.getDebut().getMinute() < 10) {
+                            fw.write("0" + creneauCM.getDebut().getMinute());
+                        } else {
+                            fw.write(creneauCM.getDebut().getMinute());
+                        }
+                    } else {
+                        fw.write((creneauCM.getDebut().getHeure() + creneauCM.getDuree()) + ":");
+                        if (creneauCM.getDebut().getMinute() < 10) {
+                            fw.write("0" + creneauCM.getDebut().getMinute());
+                        } else {
+                            fw.write(creneauCM.getDebut().getMinute());
+                        }
+                    }
+                    for (CM seance : creneauCM.getSeances()) {
+                        fw.write("\n    CM " + seance.getRessource().getNom() + " (" + seance.getEnseignant().getNom() + " " + seance.getEnseignant().getPrenom() + ")");
                     }
                 }
 
-                for (Creneau<TD> creneauTD : jour.getCreneauxTD()){
-                    if (creneauTD.getDebut().getHeure()<10){
-                        fw.write("\n  * 0" + creneauTD.getDebut().getHeure()+":");
-                        if (creneauTD.getDebut().getMinute()<10){
-                            fw.write("0" + creneauTD.getDebut().getMinute()+" - ");
-                        }else {
-                            fw.write(creneauTD.getDebut().getMinute()+" - ");
+                for (Creneau<TD> creneauTD : jour.getCreneauxTD()) {
+                    if (creneauTD.getDebut().getHeure() < 10) {
+                        fw.write("\n  * 0" + creneauTD.getDebut().getHeure() + ":");
+                        if (creneauTD.getDebut().getMinute() < 10) {
+                            fw.write("0" + creneauTD.getDebut().getMinute() + " - ");
+                        } else {
+                            fw.write(creneauTD.getDebut().getMinute() + " - ");
                         }
-                    }else {
-                        fw.write("\n  * " + creneauTD.getDebut().getHeure()+":");
-                        if (creneauTD.getDebut().getMinute()<10){
-                            fw.write("0" + creneauTD.getDebut().getMinute()+" - ");
-                        }else {
-                            fw.write(creneauTD.getDebut().getMinute()+" - ");
-                        }
-                    }
-                    if ((creneauTD.getDebut().getHeure()+creneauTD.getDuree())<10){
-                        fw.write("0" + (creneauTD.getDebut().getHeure()+creneauTD.getDuree())+":");
-                        if (creneauTD.getDebut().getMinute()<10){
-                            fw.write("0" + creneauTD.getDebut().getMinute());
-                        }else {
-                            fw.write(creneauTD.getDebut().getMinute().toString());
-                        }
-                    }else {
-                        fw.write((creneauTD.getDebut().getHeure()+creneauTD.getDuree())+":");
-                        if (creneauTD.getDebut().getMinute()<10){
-                            fw.write("0" + creneauTD.getDebut().getMinute());
-                        }else {
-                            fw.write(creneauTD.getDebut().getMinute().toString());
+                    } else {
+                        fw.write("\n  * " + creneauTD.getDebut().getHeure() + ":");
+                        if (creneauTD.getDebut().getMinute() < 10) {
+                            fw.write("0" + creneauTD.getDebut().getMinute() + " - ");
+                        } else {
+                            fw.write(creneauTD.getDebut().getMinute() + " - ");
                         }
                     }
-                    for (TD seance : creneauTD.getSeances()){
-                        fw.write("\n    TD-"+seance.getGroupe().getNom()+" "+seance.getRessource().getNom()+" ("+seance.getEnseignant().getNom()+" "+seance.getEnseignant().getPrenom()+")");
+                    if ((creneauTD.getDebut().getHeure() + creneauTD.getDuree()) < 10) {
+                        fw.write("0" + (creneauTD.getDebut().getHeure() + creneauTD.getDuree()) + ":");
+                        if (creneauTD.getDebut().getMinute() < 10) {
+                            fw.write("0" + creneauTD.getDebut().getMinute());
+                        } else {
+                            fw.write(creneauTD.getDebut().getMinute().toString());
+                        }
+                    } else {
+                        fw.write((creneauTD.getDebut().getHeure() + creneauTD.getDuree()) + ":");
+                        if (creneauTD.getDebut().getMinute() < 10) {
+                            fw.write("0" + creneauTD.getDebut().getMinute());
+                        } else {
+                            fw.write(creneauTD.getDebut().getMinute().toString());
+                        }
+                    }
+                    for (TD seance : creneauTD.getSeances()) {
+                        fw.write("\n    TD-" + seance.getGroupe().getNom() + " " + seance.getRessource().getNom() + " (" + seance.getEnseignant().getNom() + " " + seance.getEnseignant().getPrenom() + ")");
                     }
                 }
             }
@@ -469,23 +465,21 @@ public class Edt {
         List<Integer> listeNombreTD = new ArrayList<>();
         List<Integer> listeNombreCM = new ArrayList<>();
         List<Ressource> listeRessource = new ArrayList<>();
-        Ressource ressourceActuelle =null;
-        String nomRessource=null;
+        Ressource ressourceActuelle = null;
+        String nomRessource = null;
         Scanner scanTemporaire;
-        List<Integer> ordre=new ArrayList<>();
-        int r=-1;
-        Semaine semaineActuelle =null;
-        int TDParSemaine =0;
-        int CMParSemaine =0;
+        List<Integer> ordre = new ArrayList<>();
+        int r = -1;
+        Semaine semaineActuelle = null;
+        int TDParSemaine = 0;
+        int CMParSemaine = 0;
         int tParCreneau;
         Groupe groupeActuel;
-        Heure h1=new Heure(8,0);
-        Heure h2=new Heure(9,0);
-        Heure h3=new Heure(10,15);
-        Heure h4=new Heure(13,30);
-        Heure h5=new Heure(15,45);
-
-
+        Heure h1 = new Heure(8, 0);
+        Heure h2 = new Heure(9, 0);
+        Heure h3 = new Heure(10, 15);
+        Heure h4 = new Heure(13, 30);
+        Heure h5 = new Heure(15, 45);
 
 
         if (!sc.hasNextLine()) {
@@ -523,42 +517,43 @@ public class Edt {
 
                 //System.out.println(line);
                 if (mRessource.matches()) {
-                    nomRessource=mRessource.group(1);
-                    r+=1;
+                    nomRessource = mRessource.group(1);
+                    r += 1;
 
-                } else if (mNom.matches()){
-                    ressourceActuelle= new Ressource(mNom.group(1),null);
+                } else if (mNom.matches()) {
+                    ressourceActuelle = new Ressource(mNom.group(1), null);
                     listeRessource.add(ressourceActuelle);
 
-                }else if (mSemaine.matches()){
-                    scanTemporaire=new Scanner(mSemaine.group(1));
+                } else if (mSemaine.matches()) {
+                    scanTemporaire = new Scanner(mSemaine.group(1));
                     scanTemporaire.useDelimiter("[,\\s]+");
 
-                    while (scanTemporaire.hasNext()){
+                    while (scanTemporaire.hasNext()) {
                         listeRessource.get(r).getSemainesPrevues().add(scanTemporaire.nextInt());
                     }
 
 
-                } else if (mTD.matches()){
+                } else if (mTD.matches()) {
                     listeNombreTD.add(Integer.valueOf(mTD.group(1)));
 
 
-                } else if (mCM.matches()){
+                } else if (mCM.matches()) {
                     listeNombreCM.add(Integer.valueOf(mCM.group(1)));
 
 
-                } else if (mResponsable.matches()){
-                    String[] infoProfesseur = mResponsable.group(1).trim().split(" ",2);
-                    listeRessource.get(r).setEnseignant(new Enseignant(infoProfesseur[0],infoProfesseur[1]));
+                } else if (mResponsable.matches()) {
+                    String[] infoProfesseur = mResponsable.group(1).trim().split(" ", 2);
+                    listeRessource.get(r).setEnseignant(findOrCreateEnseignant(infoProfesseur[0]+infoProfesseur[1]));
 
-                } else if (mIntervenants.matches()){
-                    scanTemporaire=new Scanner(mIntervenants.group(1));
+
+                } else if (mIntervenants.matches()) {
+                    scanTemporaire = new Scanner(mIntervenants.group(1));
                     scanTemporaire.useDelimiter("[,\\s]+");
-                    while (scanTemporaire.hasNext()){
-                        listeRessource.get(r).getEnseignants().add(new Enseignant(scanTemporaire.next(),scanTemporaire.next()));
+                    while (scanTemporaire.hasNext()) {
+                        listeRessource.get(r).getEnseignants().add(findOrCreateEnseignant(scanTemporaire.next()+scanTemporaire.next()));
                     }
 
-                }else {
+                } else {
                     throw new IllegalArgumentException("Ligne non reconnue : " + line);
                 }
 
@@ -574,7 +569,7 @@ public class Edt {
         }
 
         sc.close();
-        for (int i=0; i<listeRessource.size();i++){
+        for (int i = 0; i < listeRessource.size(); i++) {
             ordre.add(i);
         }
 
@@ -592,79 +587,77 @@ public class Edt {
         }
 
 
-
-
-        for (int ressource : ordre){
+        for (int ressource : ordre) {
             //System.out.println(ressource);
             //System.out.println("passage");
 
-            for (int semaine : listeRessource.get(ressource).getSemainesPrevues()){
-                CMParSemaine=listeNombreCM.get(ressource);
+            for (int semaine : listeRessource.get(ressource).getSemainesPrevues()) {
+                CMParSemaine = listeNombreCM.get(ressource);
 
-                if (this.semaines[semaine]==null){
-                    semaineActuelle =new Semaine(semaine);
-                    for (int i=0;i<5;i++){
+                if (this.semaines[semaine] == null) {
+                    semaineActuelle = new Semaine(semaine);
+                    for (int i = 0; i < 5; i++) {
 
-                        semaineActuelle.setJour(i,new Jour(JourSemaines.values()[i]));
+                        semaineActuelle.setJour(i, new Jour(JourSemaines.values()[i]));
 
-                        semaineActuelle.getJour(i).getCreneauxCM().add(new Creneau<>(h1,1));
-                        semaineActuelle.getJour(i).getCreneauxCM().add(new Creneau<>(h2,1));
-                        semaineActuelle.getJour(i).getCreneauxTD().add(new Creneau<>(h3,2));
-                        semaineActuelle.getJour(i).getCreneauxTD().add(new Creneau<>(h4,2));
-                        semaineActuelle.getJour(i).getCreneauxTD().add(new Creneau<>(h5,2));
-
+                        semaineActuelle.getJour(i).getCreneauxCM().add(new Creneau<>(h1, 1));
+                        semaineActuelle.getJour(i).getCreneauxCM().add(new Creneau<>(h2, 1));
+                        semaineActuelle.getJour(i).getCreneauxTD().add(new Creneau<>(h3, 2));
+                        semaineActuelle.getJour(i).getCreneauxTD().add(new Creneau<>(h4, 2));
+                        semaineActuelle.getJour(i).getCreneauxTD().add(new Creneau<>(h5, 2));
 
 
                     }
-                }else {
-                    semaineActuelle=this.semaines[semaine];
+                } else {
+                    semaineActuelle = this.semaines[semaine];
                 }
 
 
-                for (Jour j : semaineActuelle.getJours()){
+                for (Jour j : semaineActuelle.getJours()) {
                     //System.out.println(j);
 
 
-                    for (Creneau c : j.getCreneauxCM()){
+                    for (Creneau c : j.getCreneauxCM()) {
                         //System.out.println(c.getSeances());
-                        if (c.getSeances().isEmpty() && CMParSemaine!=0){
-                            c.getSeances().add(new CM(listeRessource.get(ressource).getEnseignant(),listeRessource.get(ressource)));
-                            CMParSemaine-=c.getDuree();
+                        if (c.getSeances().isEmpty() && CMParSemaine != 0) {
+                            c.getSeances().add(new CM(listeRessource.get(ressource).getEnseignant(), listeRessource.get(ressource)));
+                            CMParSemaine -= c.getDuree();
                             //System.out.println(c.getSeances());
                         }
                     }
                 }
 
 
-                for (int i=0;i<listeRessource.get(ressource).getEnseignants().size();i++){
-                    TDParSemaine=listeNombreTD.get(ressource);
-                    for (Jour j : semaineActuelle.getJours()){
+                for (int i = 0; i < listeRessource.get(ressource).getEnseignants().size(); i++) {
+                    TDParSemaine = listeNombreTD.get(ressource);
+                    groupeActuel = findOrCreateGroupe("G" + (i + 1));
+                    this.groupes.add(groupeActuel);
+                    for (Jour j : semaineActuelle.getJours()) {
 
-                        groupeActuel = new Groupe("G" + (i + 1));
-                        this.groupes.add(groupeActuel);
 
                         for (Creneau c : j.getCreneauxTD()) {
                             if (TDParSemaine != 0) {
                                 tParCreneau = 0;
                                 if (c.getSeances().isEmpty()) {
                                     c.getSeances().add(new TD(listeRessource.get(ressource).getEnseignants().get(i), listeRessource.get(ressource), groupeActuel));
-                                    TDParSemaine--;
+                                    TDParSemaine -= c.getDuree();
                                 } else {
 
-                                    for (Object o : c.getSeances()){
+                                    for (Object o : c.getSeances()) {
                                         TD sce = (TD) o;
 
-                                        if (sce.getGroupe().getNom().equals(groupeActuel.getNom()) || (sce.getEnseignant().getNom().equals(listeRessource.get(ressource).getEnseignants().get(i).getNom()) && sce.getEnseignant().getPrenom().equals(listeRessource.get(ressource).getEnseignants().get(i).getPrenom()))){
-                                            tParCreneau=1;
+                                        if (sce.getGroupe().getNom().equals(groupeActuel.getNom()) || (sce.getEnseignant().getNom().equals(listeRessource.get(ressource).getEnseignants().get(i).getNom()) && sce.getEnseignant().getPrenom().equals(listeRessource.get(ressource).getEnseignants().get(i).getPrenom()))) {
+                                            tParCreneau = 1;
+                                            break;
                                         }
                                     }
 
 
-                                    if (tParCreneau==0){
+                                    if (tParCreneau == 0) {
 
-                                        c.getSeances().add(new TD(listeRessource.get(ressource).getEnseignants().get(i),listeRessource.get(ressource),groupeActuel));
+                                        c.getSeances().add(new TD(listeRessource.get(ressource).getEnseignants().get(i), listeRessource.get(ressource), groupeActuel));
                                         //System.out.println(c.getSeances());
-                                        TDParSemaine-=c.getDuree();
+                                        TDParSemaine -= c.getDuree();
                                     }
 
 
@@ -673,16 +666,82 @@ public class Edt {
                             }
                         }
                     }
+                    if (TDParSemaine != 0) {
+                        for (Jour j : semaineActuelle.getJours()) {
+
+                            for (Creneau c : j.getCreneauxTD()) {
+                                if (TDParSemaine != 0) {
+                                    tParCreneau = 0;
+                                    if (c.getSeances().isEmpty()) {
+                                        c.getSeances().add(new TD(listeRessource.get(ressource).getEnseignants().get(i), listeRessource.get(ressource), groupeActuel));
+                                        TDParSemaine -= c.getDuree();
+                                    } else {
+
+                                        for (Object o : c.getSeances()) {
+                                            TD sce = (TD) o;
+
+                                            if (sce.getGroupe().getNom().equals(groupeActuel.getNom()) || (sce.getEnseignant().getNom().equals(listeRessource.get(ressource).getEnseignant().getNom()) && sce.getEnseignant().getPrenom().equals(listeRessource.get(ressource).getEnseignant().getPrenom()))) {
+                                                tParCreneau = 1;
+                                                break;
+                                            }
+                                        }
+
+
+                                        if (tParCreneau == 0) {
+
+                                            c.getSeances().add(new TD(listeRessource.get(ressource).getEnseignants().get(i), listeRessource.get(ressource), groupeActuel));
+                                            //System.out.println(c.getSeances());
+                                            TDParSemaine -= c.getDuree();
+                                        }
+
+
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    if (TDParSemaine != 0) {
+                        System.out.println("errorTD" + semaineActuelle.getNumero());
+                    }
                 }
-                this.semaines[semaine]=semaineActuelle;
+                if (CMParSemaine != 0) {
+                    System.out.println("errorCM");
+                }
+
+                this.semaines[semaine] = semaineActuelle;
             }
             this.ressourceList.add(listeRessource.get(ressource));
         }
 
 
-
     }
 
+    private List<Enseignant> importerEnseignant() throws FileNotFoundException {
+        List<Enseignant> enseignantList = new ArrayList<Enseignant>();
+        File file =new File("doc/exemples-fichiers/config/enseignants.txt");
+        Scanner sc = new Scanner(file);
+        String prenom;
+        String nom;
+        while (sc.hasNext()) {
+            nom = sc.next();
+            prenom = sc.next();
+            enseignantList.add(findOrCreateEnseignant(nom+ prenom));
+        }
+
+        sc.close();
+        return enseignantList;
+    }
+
+    private List<Groupe> importerGroupe() throws FileNotFoundException {
+        List<Groupe> groupeList = new ArrayList<Groupe>();
+        File file =new File("doc/exemples-fichiers/config/groupes.txt");
+        Scanner sc = new Scanner(file);
+        while (sc.hasNext()) {
+            groupeList.add(findOrCreateGroupe(sc.next()));
+
+        }
+        sc.close();
+        return groupeList;
+    }
 
 }
-

@@ -26,7 +26,7 @@ class EdtTest {
     private Edt edt;
 
     @BeforeEach
-    void setUp() {
+    void setUp() throws FileNotFoundException {
         edt = new Edt();
     }
     @Test
@@ -280,8 +280,8 @@ class EdtTest {
     void testGenerer() throws IOException {
 
         edt.generer("doc/exemples-fichiers/config/ressources.txt");
-        edt.afficher(edt.getSemaines()[10]);
-        //System.out.println(edt.getSemaines()[10]);
+        //edt.afficher(edt.getSemaines()[6]);
+        //System.out.println(edt.getSemaines()[6]);
     }
 
 

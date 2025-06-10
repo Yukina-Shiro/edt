@@ -1,5 +1,7 @@
 package edt.model.participants;
 
+import java.util.Objects;
+
 public class Enseignant {
 	private String nom;
 	private String prenom;
@@ -7,6 +9,12 @@ public class Enseignant {
 	public Enseignant(String nom,String prenom) {
 		this.nom = nom;
 		this.prenom = prenom;
+	}
+
+	@Override
+	public boolean equals(Object o) {
+		if (!(o instanceof Enseignant that)) return false;
+        return Objects.equals(nom, that.nom) && Objects.equals(prenom, that.prenom);
 	}
 
 	public String getNom() {
