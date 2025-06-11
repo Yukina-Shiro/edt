@@ -364,9 +364,6 @@ public class Edt {
 
     public void exporter(String nom_du_fichier_export) throws IOException {
         File file;
-        //Jour jour;
-        //Creneau creneau;
-        Seance sceance;
         for (Semaine s : this.semaines) {
             int i = s.getNumero();
             if (i <= 9) {
@@ -461,7 +458,6 @@ public class Edt {
     public void generer(String path) throws FileNotFoundException {
         File file = new File(path);
         Scanner sc = new Scanner(file);
-        List<List<Seance>> listeSeanceRessource;
         List<Integer> listeNombreTD = new ArrayList<>();
         List<Integer> listeNombreCM = new ArrayList<>();
         List<Ressource> listeRessource = new ArrayList<>();
@@ -470,9 +466,9 @@ public class Edt {
         Scanner scanTemporaire;
         List<Integer> ordre = new ArrayList<>();
         int r = -1;
-        Semaine semaineActuelle = null;
-        int TDParSemaine = 0;
-        int CMParSemaine = 0;
+        Semaine semaineActuelle ;
+        int TDParSemaine ;
+        int CMParSemaine ;
         int tParCreneau;
         Groupe groupeActuel;
         Heure h1 = new Heure(8, 0);
@@ -487,20 +483,13 @@ public class Edt {
             throw new IllegalArgumentException("Le fichier est vide");
         }
 
-        Pattern PRessource = Pattern.compile("\\[([A-Z]\\d{3})\\]\\s?");
+        Pattern PRessource = Pattern.compile("\\[([A-Z]\\d{3})]\\s?");
         Pattern PSemaine = Pattern.compile("semaines:\\s*(.+)");
         Pattern PNom = Pattern.compile("nom:\\s*(.+)");
         Pattern PTD = Pattern.compile("TD:\\s*(.+)");
         Pattern PCM = Pattern.compile("CM:\\s*(.+)");
         Pattern PResponsable = Pattern.compile("responsable:\\s*(.+)");
         Pattern PIntervenants = Pattern.compile("intervenants:\\s*(.+)");
-
-
-        Semaine currentSemaine = null;
-        Jour currentJour = null;
-
-        Creneau<TD> creneauTdActuel = null;
-        Creneau<CM> creneauCmActuel = null;
 
         while (sc.hasNextLine()) {
             String line = sc.nextLine().trim();
@@ -543,14 +532,14 @@ public class Edt {
 
                 } else if (mResponsable.matches()) {
                     String[] infoProfesseur = mResponsable.group(1).trim().split(" ", 2);
-                    listeRessource.get(r).setEnseignant(findOrCreateEnseignant(infoProfesseur[0]+infoProfesseur[1]));
+                    listeRessource.get(r).setEnseignant(findOrCreateEnseignant(infoProfesseur[0]+" "+infoProfesseur[1]));
 
 
                 } else if (mIntervenants.matches()) {
                     scanTemporaire = new Scanner(mIntervenants.group(1));
                     scanTemporaire.useDelimiter("[,\\s]+");
                     while (scanTemporaire.hasNext()) {
-                        listeRessource.get(r).getEnseignants().add(findOrCreateEnseignant(scanTemporaire.next()+scanTemporaire.next()));
+                        listeRessource.get(r).getEnseignants().add(findOrCreateEnseignant(scanTemporaire.next()+" "+scanTemporaire.next()));
                     }
 
                 } else {
@@ -561,6 +550,7 @@ public class Edt {
                 sc.close();
                 throw new IllegalArgumentException("Erreur à la ligne : " + line + " - " + e.getMessage(), e);
             }
+
 
         }
 
@@ -618,11 +608,9 @@ public class Edt {
 
 
                     for (Creneau c : j.getCreneauxCM()) {
-                        //System.out.println(c.getSeances());
                         if (c.getSeances().isEmpty() && CMParSemaine != 0) {
                             c.getSeances().add(new CM(listeRessource.get(ressource).getEnseignant(), listeRessource.get(ressource)));
                             CMParSemaine -= c.getDuree();
-                            //System.out.println(c.getSeances());
                         }
                     }
                 }
@@ -725,7 +713,7 @@ public class Edt {
         while (sc.hasNext()) {
             nom = sc.next();
             prenom = sc.next();
-            enseignantList.add(findOrCreateEnseignant(nom+ prenom));
+            enseignantList.add(new Enseignant(nom, prenom));
         }
 
         sc.close();
@@ -737,7 +725,7 @@ public class Edt {
         File file =new File("doc/exemples-fichiers/config/groupes.txt");
         Scanner sc = new Scanner(file);
         while (sc.hasNext()) {
-            groupeList.add(findOrCreateGroupe(sc.next()));
+            groupeList.add(new Groupe(sc.next()));
 
         }
         sc.close();

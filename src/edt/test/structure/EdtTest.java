@@ -274,6 +274,8 @@ class EdtTest {
             }
         }
         edt.afficher(edt.getSemaines()[5]);
+        edt.afficher(edt.getGroupes().get(1),edt.getSemaines()[5]);
+
     }
 
     @Test
