@@ -578,13 +578,11 @@ public class Edt {
 
 
         for (int ressource : ordre) {
-            //System.out.println(ressource);
-            //System.out.println("passage");
 
             for (int semaine : listeRessource.get(ressource).getSemainesPrevues()) {
                 CMParSemaine = listeNombreCM.get(ressource);
 
-                if (this.semaines[semaine] == null) {
+                if (this.semaines[semaine-1] == null) {
                     semaineActuelle = new Semaine(semaine);
                     for (int i = 0; i < 5; i++) {
 
@@ -599,12 +597,11 @@ public class Edt {
 
                     }
                 } else {
-                    semaineActuelle = this.semaines[semaine];
+                    semaineActuelle = this.semaines[semaine-1];
                 }
 
 
                 for (Jour j : semaineActuelle.getJours()) {
-                    //System.out.println(j);
 
 
                     for (Creneau c : j.getCreneauxCM()) {
@@ -653,8 +650,7 @@ public class Edt {
                                 }
                             }
                         }
-                    }
-                    if (TDParSemaine != 0) {
+                    } if (TDParSemaine != 0) {
                         for (Jour j : semaineActuelle.getJours()) {
 
                             for (Creneau c : j.getCreneauxTD()) {
@@ -668,7 +664,7 @@ public class Edt {
                                         for (Object o : c.getSeances()) {
                                             TD sce = (TD) o;
 
-                                            if (sce.getGroupe().getNom().equals(groupeActuel.getNom()) || (sce.getEnseignant().getNom().equals(listeRessource.get(ressource).getEnseignant().getNom()) && sce.getEnseignant().getPrenom().equals(listeRessource.get(ressource).getEnseignant().getPrenom()))) {
+                                            if (sce.getGroupe().getNom().equals(groupeActuel.getNom()) || (sce.getEnseignant().equals(listeRessource.get(ressource).getEnseignant()))) {
                                                 tParCreneau = 1;
                                                 break;
                                             }
@@ -677,8 +673,8 @@ public class Edt {
 
                                         if (tParCreneau == 0) {
 
-                                            c.getSeances().add(new TD(listeRessource.get(ressource).getEnseignants().get(i), listeRessource.get(ressource), groupeActuel));
-                                            //System.out.println(c.getSeances());
+                                            c.getSeances().add(new TD(listeRessource.get(ressource).getEnseignant(), listeRessource.get(ressource), groupeActuel));
+
                                             TDParSemaine -= c.getDuree();
                                         }
 
@@ -688,15 +684,16 @@ public class Edt {
                             }
                         }
                     }
+
                     if (TDParSemaine != 0) {
-                        System.out.println("errorTD" + semaineActuelle.getNumero());
+                        System.out.println("errorTD" + semaineActuelle.getNumero()+" G"+(i+1));
                     }
                 }
                 if (CMParSemaine != 0) {
                     System.out.println("errorCM");
                 }
 
-                this.semaines[semaine] = semaineActuelle;
+                this.semaines[semaine-1] = semaineActuelle;
             }
             this.ressourceList.add(listeRessource.get(ressource));
         }
