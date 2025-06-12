@@ -15,14 +15,14 @@ import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-public class Edt {
+public class EdtUtils {
     private final Semaine[] semaines;
     private final List<Groupe> groupes=importerGroupe();
     private final List<Ressource> ressourceList;
     private final List<Enseignant> enseignantList = importerEnseignant();
 
 
-    public Edt() throws FileNotFoundException {
+    public EdtUtils() throws FileNotFoundException {
         this.semaines = new Semaine[52];
         this.ressourceList = new ArrayList<>();
 
@@ -350,22 +350,13 @@ public class Edt {
             System.out.println("| " + creneauListString[i] + "  |     " + seanceTabString[i] + "    |     " + seanceTabString[i + 5] + "    |     " + seanceTabString[i + 10] + "    |     " + seanceTabString[i + 15] + "    |     " + seanceTabString[i + 20] + "    |");
             System.out.println("+-----------------------------------------------------------------------------------------------------+");
         }
-        for (int i = 0; i < 25; i++) {
-            System.out.println(seanceTabString[i]);
-        }
-
 
     }
-
-    public boolean verifier() {
-        return false;
-    }
-
 
     public void exporter(String nom_du_fichier_export) throws IOException {
         File file;
         for (Semaine s : this.semaines) {
-            int i = s.getNumero();
+            int i = s.getNumero()+1;
             if (i <= 9) {
                 file = new File(nom_du_fichier_export + "0" + i + ".txt");
             } else {
@@ -373,7 +364,7 @@ public class Edt {
             }
 
             FileWriter fw = new FileWriter(file);
-            fw.write("# semaine " + s.getNumero());
+            fw.write("# semaine " + (s.getNumero()+1));
 
             for (Jour jour : s.getJours()) {
                 fw.write("\n");
@@ -477,6 +468,21 @@ public class Edt {
         Heure h4 = new Heure(13, 30);
         Heure h5 = new Heure(15, 45);
 
+        for (int i = 0; i < 52; i++) {
+            semaineActuelle=new Semaine(i);
+            for (int j=0;j<5;j++){
+                semaineActuelle.setJour(j, new Jour(JourSemaines.values()[j]));
+
+                semaineActuelle.getJour(j).getCreneauxCM().add(new Creneau<>(h1, 1));
+                semaineActuelle.getJour(j).getCreneauxCM().add(new Creneau<>(h2, 1));
+                semaineActuelle.getJour(j).getCreneauxTD().add(new Creneau<>(h3, 2));
+                semaineActuelle.getJour(j).getCreneauxTD().add(new Creneau<>(h4, 2));
+                semaineActuelle.getJour(j).getCreneauxTD().add(new Creneau<>(h5, 2));
+            }
+            this.semaines[i] = semaineActuelle;
+        }
+
+
 
         if (!sc.hasNextLine()) {
             sc.close();
@@ -504,7 +510,7 @@ public class Edt {
                 Matcher mResponsable = PResponsable.matcher(line);
                 Matcher mIntervenants = PIntervenants.matcher(line);
 
-                //System.out.println(line);
+
                 if (mRessource.matches()) {
                     nomRessource = mRessource.group(1);
                     r += 1;
@@ -582,27 +588,10 @@ public class Edt {
             for (int semaine : listeRessource.get(ressource).getSemainesPrevues()) {
                 CMParSemaine = listeNombreCM.get(ressource);
 
-                if (this.semaines[semaine-1] == null) {
-                    semaineActuelle = new Semaine(semaine);
-                    for (int i = 0; i < 5; i++) {
 
-                        semaineActuelle.setJour(i, new Jour(JourSemaines.values()[i]));
-
-                        semaineActuelle.getJour(i).getCreneauxCM().add(new Creneau<>(h1, 1));
-                        semaineActuelle.getJour(i).getCreneauxCM().add(new Creneau<>(h2, 1));
-                        semaineActuelle.getJour(i).getCreneauxTD().add(new Creneau<>(h3, 2));
-                        semaineActuelle.getJour(i).getCreneauxTD().add(new Creneau<>(h4, 2));
-                        semaineActuelle.getJour(i).getCreneauxTD().add(new Creneau<>(h5, 2));
-
-
-                    }
-                } else {
-                    semaineActuelle = this.semaines[semaine-1];
-                }
-
+                semaineActuelle = this.semaines[semaine-1];
 
                 for (Jour j : semaineActuelle.getJours()) {
-
 
                     for (Creneau c : j.getCreneauxCM()) {
                         if (c.getSeances().isEmpty() && CMParSemaine != 0) {
@@ -641,12 +630,12 @@ public class Edt {
                                     if (tParCreneau == 0) {
 
                                         c.getSeances().add(new TD(listeRessource.get(ressource).getEnseignants().get(i), listeRessource.get(ressource), groupeActuel));
-                                        //System.out.println(c.getSeances());
+
                                         TDParSemaine -= c.getDuree();
                                     }
 
 
-                                    //System.out.println(c.getSeances().get(0));
+
                                 }
                             }
                         }
@@ -692,8 +681,6 @@ public class Edt {
                 if (CMParSemaine != 0) {
                     System.out.println("errorCM");
                 }
-
-                this.semaines[semaine-1] = semaineActuelle;
             }
             this.ressourceList.add(listeRessource.get(ressource));
         }
@@ -712,7 +699,6 @@ public class Edt {
             prenom = sc.next();
             enseignantList.add(new Enseignant(nom, prenom));
         }
-
         sc.close();
         return enseignantList;
     }
@@ -723,7 +709,6 @@ public class Edt {
         Scanner sc = new Scanner(file);
         while (sc.hasNext()) {
             groupeList.add(new Groupe(sc.next()));
-
         }
         sc.close();
         return groupeList;

@@ -1,12 +1,10 @@
 package edt.model.structure;
 
-import edt.model.participants.Groupe;
-
 public class Main {
         public static void main(String[] args) {
             try {
 
-                Edt edt = new Edt();
+                EdtUtils edt = new EdtUtils();
                 
                 edt.importer("doc/exemples-fichiers/config/planning/06.txt");
 

@@ -1,10 +1,9 @@
 package edt.test.structure;
 
 
-import edt.model.participants.Groupe;
 import edt.model.planning.JourSemaines;
 import edt.model.planning.Semaine;
-import edt.model.structure.Edt;
+import edt.model.structure.EdtUtils;
 import edt.model.time.Jour;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -15,19 +14,17 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class EdtTest {
+class EdtUtilsTest {
 
-    private Edt edt;
+    private EdtUtils edt;
 
     @BeforeEach
     void setUp() throws FileNotFoundException {
-        edt = new Edt();
+        edt = new EdtUtils();
     }
     @Test
     void testConstructeurCreeTableauDe52Semaines() {
@@ -69,11 +66,13 @@ class EdtTest {
     //void testafficherRetourneFalse() {
       //  assertFalse(edt.afficher());
     //}
-
+/*
     @Test
     void testVerifierRetourneFalse() {
         assertFalse(edt.verifier());
     }
+
+ */
 
     @Test
     void testImporterFichierInexistant() {
@@ -206,7 +205,7 @@ class EdtTest {
 
         assertNotNull(edt);
 
-        for (int i=1;i<=52;i++){
+        for (int i=1;i<=53;i++){
             if (i<=9){
                 edt.importer("doc/exemples-fichiers/config/planning/0"+i+".txt");
             }else {
@@ -239,6 +238,8 @@ class EdtTest {
 
     @Test
     void testExport() throws IOException {
+
+        /*
         for (int i=1;i<=52;i++){
             if (i<=9){
                 edt.importer("doc/exemples-fichiers/config/planning/0"+i+".txt");
@@ -247,7 +248,8 @@ class EdtTest {
             }
 
 
-        }
+        }*/
+        edt.generer("doc/exemples-fichiers/config/ressources.txt");
         edt.exporter("Test");
 
 
@@ -273,7 +275,7 @@ class EdtTest {
                 edt.importer("doc/exemples-fichiers/config/planning/"+i+".txt");
             }
         }
-        edt.afficher(edt.getSemaines()[5]);
+        //edt.afficher(edt.getSemaines()[5]);
         edt.afficher(edt.getGroupes().get(1),edt.getSemaines()[5]);
 
     }
@@ -282,6 +284,7 @@ class EdtTest {
     void testGenerer() throws IOException {
 
         edt.generer("doc/exemples-fichiers/config/ressources.txt");
+        edt.afficher(edt.getGroupes().get(1),edt.getSemaines()[5]);
         //edt.afficher(edt.getSemaines()[6]);
         //System.out.println(edt.getSemaines()[6]);
     }

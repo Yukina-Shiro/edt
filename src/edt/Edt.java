@@ -1,12 +1,16 @@
 package edt;
 import java.io.File;  // Import the File class
 import java.io.FileNotFoundException;  // Import this class to handle errors
+import java.io.IOException;
 import java.util.Scanner; // Import the Scanner class to read text files
 import edt.model.planning.*;
+import edt.model.structure.EdtUtils;
 
 public class Edt {
 
-    public static void main(String[] args) {
+    public static EdtUtils edt;
+
+    public static void main(String[] args) throws IOException {
         if (args.length < 1) {
             afficherAide();
             return;
@@ -16,7 +20,7 @@ public class Edt {
 
         switch (commande) {
             case "creer":
-                creerEmploiDuTemps();
+                creerEmploiDuTemps(args);
                 break;
 
             case "verifier":
@@ -46,8 +50,12 @@ public class Edt {
         System.out.println("  web        - Lance un serveur web interactif pour visualiser l'emploi du temps");
     }
 
-    private static void creerEmploiDuTemps() {
-        // TODO : à implémenter
+    private static void creerEmploiDuTemps(String args[]) throws IOException {
+        edt=new EdtUtils();
+        edt.generer(args[1]);
+        edt.exporter("Test");
+        edt.afficher(edt.getSemaines()[7]);
+        System.out.println(edt.getSemaines().length);
         System.out.println("Création d'un nouvel emploi du temps...");
     }
     
@@ -66,7 +74,7 @@ public class Edt {
     		if (scanner.hasNext("## ")) {
     			//j=(scanner.next());
     		}
-    		if (scanner.hasNext("* ")) {
+    		if (scanner.hasNext("\\* ")) {
     			//j=(scanner.next());
     		}
     		
