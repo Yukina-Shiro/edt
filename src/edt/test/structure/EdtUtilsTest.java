@@ -64,7 +64,7 @@ class EdtUtilsTest {
 
     //@Test
     //void testafficherRetourneFalse() {
-      //  assertFalse(edt.afficher());
+    //  assertFalse(edt.afficher());
     //}
 /*
     @Test
@@ -106,7 +106,7 @@ class EdtUtilsTest {
         try (FileWriter fw = new FileWriter(tempFile)) {
             fw.write("Format invalide\n");
         }
-        
+
         assertThrows(IllegalArgumentException.class, () -> {
             edt.importer(tempFile.getAbsolutePath());
         });
@@ -118,7 +118,7 @@ class EdtUtilsTest {
         // Créer des fichiers de test avec des données valides
         File tempFile1 = File.createTempFile("test1", ".txt");
         File tempFile2 = File.createTempFile("test2", ".txt");
-        
+
         try (FileWriter fw1 = new FileWriter(tempFile1);
              FileWriter fw2 = new FileWriter(tempFile2)) {
             // Semaine 1 dans fichier 1
@@ -126,22 +126,22 @@ class EdtUtilsTest {
             fw1.write("## LUNDI\n");
             fw1.write("* 09:00-10:00\n");
             fw1.write("CM R207 (Dupont Jean)\n");
-            
+
             // Semaine 2 dans fichier 2
             fw2.write("# semaine 2\n");
             fw2.write("## MARDI\n");
             fw2.write("* 14:00-15:00\n");
             fw2.write("TD-G1 S020 (Martin Marie)\n");
         }
-        
+
         // Importer les fichiers
         edt.importer(tempFile1.getAbsolutePath());
         edt.importer(tempFile2.getAbsolutePath());
-        
+
         // Vérifier les données importées
         assertNotNull(edt.getSemaines()[0].getJour(0).getCreneauxCM().get(0));
         assertNotNull(edt.getSemaines()[1].getJour(1).getCreneauxTD().get(0));
-        
+
         tempFile1.delete();
         tempFile2.delete();
     }
@@ -153,7 +153,7 @@ class EdtUtilsTest {
             fw.write("# semaine 1\n");
             fw.write("## JOUR_INVALIDE\n");
         }
-        
+
         try {
             edt.importer(tempFile.getAbsolutePath());
             fail("L'exception IllegalArgumentException devrait être levée");
@@ -171,7 +171,7 @@ class EdtUtilsTest {
             fw.write("## LUNDI\n");
             fw.write("* 25:00-26:00\n"); // Heures invalides
         }
-        
+
         try {
             edt.importer(tempFile.getAbsolutePath());
             fail("L'exception devrait être lancée");
@@ -190,7 +190,7 @@ class EdtUtilsTest {
             fw.write("* 14:00-15:00\n");
             fw.write("TD-Gx Automate (Martin Marie)\n"); // Format de groupe invalide
         }
-        
+
         try {
             edt.importer(tempFile.getAbsolutePath());
             fail("L'exception devrait être levée");
@@ -234,12 +234,12 @@ class EdtUtilsTest {
             assertNotNull(edt.getCm().get(6-1).get(i).getRessource());
 
          */
-        }
+    }
 
     @Test
     void testExport() throws IOException {
 
-        /*
+
         for (int i=1;i<=52;i++){
             if (i<=9){
                 edt.importer("doc/exemples-fichiers/config/planning/0"+i+".txt");
@@ -248,8 +248,8 @@ class EdtUtilsTest {
             }
 
 
-        }*/
-        edt.generer("doc/exemples-fichiers/config/ressources.txt");
+        }
+        //edt.generer("doc/exemples-fichiers/config/ressources.txt");
         edt.exporter("Test");
 
 

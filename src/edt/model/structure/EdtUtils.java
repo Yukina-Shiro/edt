@@ -518,11 +518,13 @@ public class EdtUtils {
                 // Traitement des différentes sections du fichier
                 if (mRessource.matches()) {
                     nomRessource = mRessource.group(1);
+                    ressourceActuelle = new Ressource(mRessource.group(1), null);
+                    listeRessource.add(ressourceActuelle);
                     r += 1;
 
                 } else if (mNom.matches()) {
-                    ressourceActuelle = new Ressource(mNom.group(1), null);
-                    listeRessource.add(ressourceActuelle);
+                    //ressourceActuelle = new Ressource(mNom.group(1), null);
+
 
                 } else if (mSemaine.matches()) {
                     // Parsing des numéros de semaines
