@@ -39,6 +39,15 @@ public class EdtUtils {
         return groupes;
     }
 
+    /**
+     * Importe un emploi du temps à partir d’un fichier texte.
+     * Le fichier doit suivre une structure spécifique incluant les semaines, jours,
+     * horaires, et descriptions des CM et TD.
+     *
+     * @param path chemin vers le fichier à importer.
+     * @throws FileNotFoundException si le fichier n'est pas trouvé.
+     * @throws IllegalArgumentException si le contenu du fichier est mal formaté ou contient des erreurs.
+     */
     public void importer(String path) throws FileNotFoundException {
         File file = new File(path);
         Scanner sc = new Scanner(file);
@@ -167,6 +176,13 @@ public class EdtUtils {
         sc.close();
     }
 
+    /**
+     * Recherche un enseignant existant par nom/prénom, sinon lance une exception.
+     *
+     * @param nomPrenom le nom complet de l'enseignant
+     * @return l'objet Enseignant correspondant
+     * @throws NoSuchElementException si aucun enseignant ne correspond
+     */
     private Enseignant findOrCreateEnseignant(String nomPrenom) {
         String[] parts = nomPrenom.split(" ");
         String nom = parts[0];
@@ -182,6 +198,14 @@ public class EdtUtils {
 
     }
 
+    /**
+     * Recherche une ressource existante par son code. Si aucune ressource
+     * ne correspond, une nouvelle est créée et ajoutée à la liste.
+     *
+     * @param code       le code de la ressource (ex : "MATH101")
+     * @param enseignant l’enseignant associé à cette ressource
+     * @return l’objet Ressource correspondant, existant ou nouvellement créé
+     */
     private Ressource findOrCreateRessource(String code, Enseignant enseignant) {
         for (Ressource r : ressourceList) {
             if (r.getNom().equals(code)) {
@@ -194,6 +218,14 @@ public class EdtUtils {
         return newRessource;
     }
 
+    /**
+     * Recherche un groupe par son nom exact dans la liste importée.
+     * Si aucun groupe ne correspond, une exception est levée.
+     *
+     * @param nom le nom du groupe à chercher (ex : "G1", "G12")
+     * @return le Groupe correspondant au nom donné
+     * @throws NoSuchElementException si aucun groupe ne correspond
+     */
     private Groupe findGroupe(String nom) {
         for (Groupe g : groupes) {
             if (g.getNom().equals(nom)) {
@@ -204,6 +236,16 @@ public class EdtUtils {
         throw new NoSuchElementException("Aucun groupe de ce nom dans les fichiers");
     }
 
+    /**
+     * Recherche un créneau existant ayant le même horaire de début et la même durée.
+     * Si aucun ne correspond, un nouveau créneau est créé, ajouté à la liste et retourné.
+     *
+     * @param creneaux la liste de créneaux existants
+     * @param debut    l'heure de début du créneau
+     * @param duree    la durée du créneau en heures
+     * @param <T>      le type de séance contenu dans le créneau (CM ou TD)
+     * @return un Creneau correspondant aux critères, existant ou nouvellement créé
+     */
     private <T extends Seance> Creneau<T> findOrCreateCreneau(List<Creneau<T>> creneaux, Heure debut, int duree) {
         for (Creneau<T> c : creneaux) {
             if (c.getDebut().equals(debut) && c.getDuree() == duree) {
@@ -216,6 +258,18 @@ public class EdtUtils {
         return newCreneau;
     }
 
+    /**
+     * Affiche le contenu d'une semaine donnée (CM et TD) au format texte lisible.
+     * Le format suit la logique :
+     * <ul>
+     *     <li># semaine X</li>
+     *     <li>## JOUR</li>
+     *     <li>* hh:mm - hh:mm</li>
+     *     <li>CM ou TD avec informations sur la ressource, l'enseignant et le groupe</li>
+     * </ul>
+     *
+     * @param s la semaine à afficher
+     */
     public void afficher(Semaine s) {
         System.out.println("# semaine " + s.getNumero());
 
@@ -294,7 +348,14 @@ public class EdtUtils {
             }
         }
     }
-
+    /**
+     * Affiche le planning d'une semaine donnée pour un groupe spécifique, sous forme de tableau structuré.
+     * La méthode parcourt tous les créneaux de la semaine, récupère les CM et TD
+     * correspondant au groupe, et les affiche dans un tableau de type grille horaire.
+     *
+     * @param g le Groupe dont on veut afficher le planning
+     * @param semaine la Semaine} concernée
+     */
     public void afficher(Groupe g, Semaine semaine) {
         System.out.println(semaine.getNumero());
         CM[] seanceTabCM = new CM[25];
@@ -352,6 +413,15 @@ public class EdtUtils {
 
     }
 
+    /**
+     * Exporte l’ensemble des semaines de l'emploi du temps dans des fichiers texte séparés.
+     * Chaque fichier représente une semaine et est nommé avec le préfixe donné suivi du numéro
+     * de la semaine (ex: "edt01.txt", "edt02.txt", etc.). Le contenu du fichier respecte le
+     * format d’import attendu (avec balises "# semaine", "## jour", "* horaire", etc.).
+     *
+     * @param nom_du_fichier_export préfixe utilisé pour nommer les fichiers exportés
+     * @throws IOException si une erreur d’écriture de fichier survient
+     */
     public void exporter(String nom_du_fichier_export) throws IOException {
         File file;
         for (Semaine s : this.semaines) {
@@ -444,7 +514,21 @@ public class EdtUtils {
         }
     }
 
-
+    /**
+     * Génère l'emploi du temps à partir d'un fichier de configuration situé au chemin donné.
+     * Cette méthode lit un fichier texte décrivant les ressources pédagogiques (cours CM et TD),
+     * leurs durées, les semaines concernées, les enseignants et les groupes,
+     * puis construit les semaines, jours, créneaux, et assigne les séances correspondantes.
+     * La méthode initialise d'abord 52 semaines avec des créneaux horaires prédéfinis.
+     * Elle parse ensuite le fichier ligne par ligne en utilisant des expressions régulières
+     * pour identifier les différentes sections (ressource, semaines, TD, CM, responsables, intervenants).
+     * Chaque ressource est ensuite triée par nombre de semaines prévues décroissant,
+     * puis les créneaux CM et TD sont remplis pour chaque semaine, groupe et enseignant.
+     *
+     * @param path chemin vers le fichier de configuration décrivant les ressources et séances
+     * @throws FileNotFoundException si le fichier spécifié n'existe pas
+     * @throws IllegalArgumentException si le fichier est vide, mal formaté ou contient des données invalides
+     */
     public void generer(String path) throws FileNotFoundException {
         File file = new File(path);
         if (!file.exists()) {
@@ -708,6 +792,14 @@ public class EdtUtils {
         }
     }
 
+    /**
+     * Importe la liste des enseignants depuis un fichier texte.
+     * Le fichier est attendu au chemin fixe "doc/exemples-fichiers/config/enseignants.txt".
+     * Chaque ligne du fichier doit contenir le nom puis le prénom d'un enseignant, séparés par des espaces.
+     *
+     * @return une liste d'objets Enseignant extraits du fichier
+     * @throws FileNotFoundException si le fichier des enseignants n'est pas trouvé
+     */
     private List<Enseignant> importerEnseignant() throws FileNotFoundException {
         List<Enseignant> enseignantList = new ArrayList<Enseignant>();
         File file = new File("doc/exemples-fichiers/config/enseignants.txt");
@@ -723,6 +815,14 @@ public class EdtUtils {
         return enseignantList;
     }
 
+    /**
+     * Importe la liste des groupes depuis un fichier texte.
+     * Le fichier est attendu au chemin fixe "doc/exemples-fichiers/config/groupes.txt".
+     * Chaque ligne du fichier doit contenir le nom d'un groupe.
+     *
+     * @return une liste d'objets Groupe extraits du fichier
+     * @throws FileNotFoundException si le fichier des groupes n'est pas trouvé
+     */
     private List<Groupe> importerGroupe() throws FileNotFoundException {
         List<Groupe> groupeList = new ArrayList<Groupe>();
         File file = new File("doc/exemples-fichiers/config/groupes.txt");
