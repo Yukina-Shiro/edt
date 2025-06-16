@@ -5,6 +5,7 @@ import edt.model.time.Heure;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 
 public class Creneau<T extends Seance> {
@@ -47,6 +48,20 @@ public class Creneau<T extends Seance> {
 
     public void setSeances(List<T> seances) {
         this.seances = seances;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof Creneau<?> creneau)) return false;
+        return Objects.equals(debut, creneau.debut) && Objects.equals(duree, creneau.duree);
+    }
+
+    @Override
+    public String toString() {
+        return "Creneau{" +
+                "duree=" + duree +
+                ", debut=" + debut +
+                '}';
     }
 
 

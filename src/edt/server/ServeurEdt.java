@@ -126,7 +126,7 @@ public class ServeurEdt {
 					if (!td.getSeances().isEmpty() ){
 						listeDeTD.add("");
 						for (TD s1 : td.getSeances()) {
-							if (!s1.getGroupe().equals(groupeActuel)){
+							if (s1.getGroupe().equals(groupeActuel)){
 								listeDeTD.set(listeDeTD.size()-1,"<button><B>"+s1.getRessource().getNom()+"</B></button><button>"+s1.getEnseignant().getPrenom()+" "+s1.getEnseignant().getNom()+"</button>");
 
 							}
@@ -241,63 +241,63 @@ public class ServeurEdt {
                           <td data-label="Lundi">"""+ listeDeCM.get(0)+
 					"""
                           </td>
-                          <td data-label="Mardi">"""+listeDeCM.get(1)+"""
+                          <td data-label="Mardi">"""+listeDeCM.get(2)+"""
                           </td>
-                          <td data-label="Mercredi">"""+listeDeTD.get(0)+"""
+                          <td data-label="Mercredi">"""+listeDeCM.get(4)+"""
                           </td>
-                          <td data-label="Jeudi">"""+listeDeTD.get(1)+"""
+                          <td data-label="Jeudi">"""+listeDeCM.get(6)+"""
                           </td>
-                          <td data-label="Vendredi">"""+listeDeTD.get(2)+"""
+                          <td data-label="Vendredi">"""+listeDeCM.get(8)+"""
                           </td>
                         </tr>
                         <tr>
                           <td class="horaire" data-label="Horaire">09:00 - 10:00</td>
-                          <td data-label="Lundi">"""+listeDeCM.get(2)+"""
+                          <td data-label="Lundi">"""+listeDeCM.get(1)+"""
                           </td>
                           <td data-label="Mardi">"""+listeDeCM.get(3)+"""
                           </td>
-                          <td data-label="Mercredi">"""+listeDeTD.get(3)+"""
+                          <td data-label="Mercredi">"""+listeDeCM.get(5)+"""
                           </td>
-                          <td data-label="Jeudi">"""+listeDeTD.get(4)+"""
+                          <td data-label="Jeudi">"""+listeDeCM.get(7)+"""
                           </td>
-                          <td data-label="Vendredi">"""+listeDeTD.get(5)+"""
+                          <td data-label="Vendredi">"""+listeDeCM.get(9)+"""
                           </td>
                         </tr>
                         <tr>
                           <td class="horaire" data-label="Horaire">10:15 - 12:15</td>
-                          <td data-label="Lundi">"""+listeDeCM.get(4)+"""
+                          <td data-label="Lundi">"""+listeDeTD.get(0)+"""
                           </td>
-                          <td data-label="Mardi">"""+listeDeCM.get(5)+"""
+                          <td data-label="Mardi">"""+listeDeTD.get(3)+"""
                           </td>
                           <td data-label="Mercredi">"""+listeDeTD.get(6)+"""
                           </td>
-                          <td data-label="Jeudi">"""+listeDeTD.get(7)+"""
+                          <td data-label="Jeudi">"""+listeDeTD.get(9)+"""
                           </td>
-                          <td data-label="Vendredi">"""+listeDeTD.get(8)+"""
+                          <td data-label="Vendredi">"""+listeDeTD.get(12)+"""
                           </td>
                         </tr>
                         <tr>
                           <td class="horaire" data-label="Horaire">13:30 - 15:30</td>
-                          <td data-label="Lundi">"""+listeDeCM.get(6)+"""
+                          <td data-label="Lundi">"""+listeDeTD.get(1)+"""
                           </td>
-                          <td data-label="Mardi">"""+listeDeCM.get(7)+"""
+                          <td data-label="Mardi">"""+listeDeTD.get(4)+"""
                           </td>
-                          <td data-label="Mercredi">"""+listeDeTD.get(9)+"""
+                          <td data-label="Mercredi">"""+listeDeTD.get(7)+"""
                           </td>
                           <td data-label="Jeudi">"""+listeDeTD.get(10)+"""
                           </td>
-                          <td data-label="Vendredi">"""+listeDeTD.get(11)+"""
+                          <td data-label="Vendredi">"""+listeDeTD.get(13)+"""
                           </td>
                         </tr>
                         <tr>
                           <td class="horaire" data-label="Horaire">15:45 - 17:45</td>
-                          <td data-label="Lundi">"""+listeDeCM.get(8)+"""
+                          <td data-label="Lundi">"""+listeDeTD.get(2)+"""
                           </td>
-                          <td data-label="Mardi">"""+listeDeCM.get(9)+"""
+                          <td data-label="Mardi">"""+listeDeTD.get(5)+"""
                           </td>
-                          <td data-label="Mercredi">"""+listeDeTD.get(12)+"""
+                          <td data-label="Mercredi">"""+listeDeTD.get(8)+"""
                           </td>
-                          <td data-label="Jeudi">"""+listeDeTD.get(13)+"""
+                          <td data-label="Jeudi">"""+listeDeTD.get(11)+"""
                           </td>
                           <td data-label="Vendredi">"""+listeDeTD.get(14)+"""
                           </td>

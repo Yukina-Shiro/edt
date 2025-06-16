@@ -1,5 +1,7 @@
 package edt.model.time;
 
+import java.util.Objects;
+
 public class Heure {
     private Integer heure;
     private Integer minutes;
@@ -33,5 +35,18 @@ public class Heure {
             throw new IllegalArgumentException("Les minutes doivent être entre 0 et 59, et au max 45 si l'heure est 17h45.");
         }
         this.minutes = minutes;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof Heure heure1)) return false;
+        return Objects.equals(heure, heure1.heure) && Objects.equals(minutes, heure1.minutes);
+    }
+
+
+
+    @Override
+    public String toString() {
+        return heure + ":" + minutes;
     }
 }

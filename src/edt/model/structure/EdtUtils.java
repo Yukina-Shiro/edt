@@ -20,13 +20,15 @@ import java.util.regex.Pattern;
 
 public class EdtUtils {
     private final Semaine[] semaines;
-    private final List<Groupe> groupes = importerGroupe();
+    private final List<Groupe> groupes;
     private final List<Ressource> ressourceList;
-    private final List<Enseignant> enseignantList = importerEnseignant();
+    private final List<Enseignant> enseignantList ;
 
 
-    public EdtUtils() throws FileNotFoundException {
+    public EdtUtils()  {
         this.semaines = new Semaine[52];
+        this.groupes = new ArrayList<>();
+        this.enseignantList = new ArrayList<>();
         this.ressourceList = new ArrayList<>();
 
     }
@@ -172,14 +174,15 @@ public class EdtUtils {
         String nom = parts[0];
         String prenom = parts.length > 1 ? parts[1] : "";
 
-
         for (Enseignant e : enseignantList) {
             if (e.getNom().equals(nom) && e.getPrenom().equals(prenom)) {
                 return e;
             }
         }
-        throw new NoSuchElementException("Aucun enseignant de ce nom dans les fichiers");
 
+        Enseignant newEnseignant = new Enseignant(nom, prenom);
+        enseignantList.add(newEnseignant);
+        return newEnseignant;
     }
 
     private Ressource findOrCreateRessource(String code, Enseignant enseignant) {
@@ -201,7 +204,10 @@ public class EdtUtils {
             }
         }
 
-        throw new NoSuchElementException("Aucun groupe de ce nom dans les fichiers");
+        Groupe newGroupe = new Groupe(nom);
+        groupes.add(newGroupe);
+        return newGroupe;
+
     }
 
     private <T extends Seance> Creneau<T> findOrCreateCreneau(List<Creneau<T>> creneaux, Heure debut, int duree) {
@@ -217,7 +223,7 @@ public class EdtUtils {
     }
 
     public void afficher(Semaine s) {
-        System.out.println("# semaine " + s.getNumero());
+        System.out.println("# semaine " + (s.getNumero()+1));
 
         for (Jour jour : s.getJours()) {
             System.out.println("\n## " + jour.getJoursSemaine());
@@ -296,13 +302,12 @@ public class EdtUtils {
     }
 
     public void afficher(Groupe g, Semaine semaine) {
-        System.out.println(semaine.getNumero());
         CM[] seanceTabCM = new CM[25];
         TD[] seanceTabTD = new TD[25];
         String[] seanceTabString = new String[25];
         String[] creneauListString = {"08:00 - 09:00", "09:00 - 10:00", "10:15 - 12:15", "13:30 - 15:30", "15:45 - 17:45"};
         int j = 0;
-        System.out.println("Planning de la semaine " + semaine.getNumero() + " pour le groupe " + g.getNom() + " :");
+        System.out.println("Planning de la semaine " + (semaine.getNumero()+1) + " pour le groupe " + g.getNom() + " :");
         System.out.println("+-----------------------------------------------------------------------------------------------------+");
         System.out.println("|    Créneau     |     LUNDI      |     MARDI      |    MERCREDI    |     JEUDI      |    VENDREDI    |");
         System.out.println("+-----------------------------------------------------------------------------------------------------+");
@@ -352,14 +357,16 @@ public class EdtUtils {
 
     }
 
-    public void exporter(String nom_du_fichier_export) throws IOException {
+    public void exporter(String dossierPath) throws IOException {
         File file;
+        File dossier=new File(dossierPath);
+        dossier.mkdir();
         for (Semaine s : this.semaines) {
             int i = s.getNumero() + 1;
             if (i <= 9) {
-                file = new File(nom_du_fichier_export + "0" + i + ".txt");
+                file = new File(dossierPath + "/0" + i + ".txt");
             } else {
-                file = new File(nom_du_fichier_export + i + ".txt");
+                file = new File(dossierPath +"/"+ i + ".txt");
             }
 
             FileWriter fw = new FileWriter(file);
@@ -445,7 +452,7 @@ public class EdtUtils {
     }
 
 
-    public void generer(String path) throws FileNotFoundException {
+    public void generer(String path) throws IOException {
         File file = new File(path);
         if (!file.exists()) {
             throw new FileNotFoundException("Le fichier spécifié n'existe pas : " + path);
@@ -706,11 +713,12 @@ public class EdtUtils {
             }
             this.ressourceList.add(listeRessource.get(ressource));
         }
+        this.exporter("mon_edt");
     }
 
-    private List<Enseignant> importerEnseignant() throws FileNotFoundException {
+    private List<Enseignant> importerEnseignant(String configEnseignant) throws FileNotFoundException {
         List<Enseignant> enseignantList = new ArrayList<Enseignant>();
-        File file = new File("doc/exemples-fichiers/config/enseignants.txt");
+        File file = new File(configEnseignant+"/enseignants.txt");
         Scanner sc = new Scanner(file);
         String prenom;
         String nom;
@@ -723,15 +731,121 @@ public class EdtUtils {
         return enseignantList;
     }
 
-    private List<Groupe> importerGroupe() throws FileNotFoundException {
+    private List<Groupe> importerGroupe(String configGroupe) throws FileNotFoundException {
         List<Groupe> groupeList = new ArrayList<Groupe>();
-        File file = new File("doc/exemples-fichiers/config/groupes.txt");
+        File file = new File(configGroupe+"groupes.txt");
         Scanner sc = new Scanner(file);
         while (sc.hasNext()) {
             groupeList.add(new Groupe(sc.next()));
         }
         sc.close();
         return groupeList;
+    }
+
+    public List<List<Creneau>> importerCreneau(String configCreneau) throws FileNotFoundException {
+        Pattern PTD = Pattern.compile("\\[TD\\]");  // Format: TD: 10
+        Pattern PCM = Pattern.compile("\\[CM\\]");
+        Pattern Pduree = Pattern.compile("durée:\\s*(.+)");
+        Pattern PHoraire = Pattern.compile("horaires:\\s*(.+)");
+        List<Creneau> CMTest = new ArrayList<Creneau>();
+        List<Creneau> TDTest = new ArrayList<Creneau>();
+        File file = new File(configCreneau+"horaires.txt");
+        Scanner sc = new Scanner(file);
+        int CMOuTD = 0;
+        int dureeTest = 0;
+        while (sc.hasNextLine()) {
+            String line = sc.nextLine().trim();
+            if (line.isEmpty()) continue;
+
+            try {
+
+                Matcher mDuree = Pduree.matcher(line);
+                Matcher mhoraire = PHoraire.matcher(line);
+                Matcher mTD = PTD.matcher(line);
+                Matcher mCM = PCM.matcher(line);
+                Scanner scanTemporaire;
+
+
+
+
+                if (mCM.matches()) {
+                    CMOuTD=0;
+                } else if (mTD.matches()) {
+                    CMOuTD=1;
+                } else if (mhoraire.matches()) {
+                    scanTemporaire = new Scanner(mhoraire.group(1));
+                    scanTemporaire.useDelimiter("[,\\s:]+");
+
+                    while (scanTemporaire.hasNext()) {
+
+                        if (!scanTemporaire.hasNextInt()) {
+                            throw new IllegalArgumentException("heure invalide : " + scanTemporaire.next());
+                        }
+                        if (CMOuTD==0) {
+                            CMTest.add(new Creneau<>(new Heure(scanTemporaire.nextInt(),scanTemporaire.nextInt()),dureeTest));
+                        } else if (CMOuTD==1) {
+                            TDTest.add(new Creneau<>(new Heure(scanTemporaire.nextInt(),scanTemporaire.nextInt()),dureeTest));
+                        }
+                    }
+                    scanTemporaire.close();
+
+                }else if (mDuree.matches()) {
+
+                    dureeTest= Integer.parseInt(mDuree.group(1));
+
+                } else {
+                    throw new IllegalArgumentException("Ligne non reconnue : " + line);
+                }
+
+            } catch (Exception e) {
+                sc.close();
+                throw new IllegalArgumentException("Erreur à la ligne : " + line + " - " + e.getMessage(), e);
+            }
+        }
+        sc.close();
+        List<List<Creneau>> Resultat=new ArrayList<>();
+        Resultat.add(CMTest);
+        Resultat.add(TDTest);
+        return Resultat;
+    }
+
+
+
+    public void verifier(String config) throws FileNotFoundException {
+        List<Enseignant> enseigantsTest =importerEnseignant(config);
+        List<Groupe> groupesTest = importerGroupe(config);
+        List<Creneau> CMTest=importerCreneau(config).get(0);
+        List<Creneau> TDTest=importerCreneau(config).get(1);
+        for (Enseignant e : this.enseignantList){
+            if (!enseigantsTest.contains(e)){
+                throw new NoSuchElementException("Aucun enseignant de ce nom dans les fichiers : "+e.toString());
+            }
+        }
+        for (Groupe g : this.groupes){
+            if (!groupesTest.contains(g)){
+                throw new NoSuchElementException("Aucun groupe de ce nom dans les fichiers : "+g.toString());
+            }
+        }
+
+
+        for (Semaine s:this.semaines){
+            for (Jour j:s.getJours()){
+                for (Creneau<CM> cm:j.getCreneauxCM()){
+                    if (!CMTest.contains(cm)){
+                        throw new NoSuchElementException("Aucun CM de ce genre dans les fichiers : "+cm.toString());
+                    }
+                }
+                for (Creneau<TD> td:j.getCreneauxTD()){
+                    if (!TDTest.contains(td)){
+                        throw new NoSuchElementException("Aucun TD de ce genre dans les fichiers : "+td.toString());
+                    }
+                }
+
+            }
+            System.out.println("L'EDT est conforme aux exigences");
+        }
+
+
     }
 
 }
