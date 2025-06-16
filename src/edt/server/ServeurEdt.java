@@ -5,6 +5,7 @@ import com.sun.net.httpserver.HttpHandler;
 import com.sun.net.httpserver.HttpExchange;
 import edt.Edt;
 import edt.model.participants.Groupe;
+import edt.model.participants.Ressource;
 import edt.model.planning.*;
 import edt.model.structure.EdtUtils;
 
@@ -18,15 +19,58 @@ import java.util.*;
 public class ServeurEdt {
 
     public static void main(String[] args) throws IOException {
-        HttpServer server = HttpServer.create(new InetSocketAddress(2025), 0);
+		String dossier="doc/mon_edt";
+		String groupeParam="";
+		String semaineParam="1";
+		String enseignantParam="";
+		String ressourceParam="";
+		int port=2025;
+		for (int i=1;i<args.length;i++){
+			switch (args[i]){
+				case "--cfg":
+					i++;
+					dossier=args[i];
+					break;
+
+				case "--semaine":
+					i++;
+					semaineParam=args[i];
+					break;
+
+				case "--groupe":
+					i++;
+					groupeParam=args[i];
+					break;
+				case "--enseignant":
+					i++;
+					enseignantParam=args[i];
+					break;
+
+				case "--ressource":
+					i++;
+					ressourceParam=args[i];
+					break;
+
+				case "--port":
+					i++;
+					port= Integer.parseInt(args[i]);
+					break;
+				default:
+					System.out.println("Commande inconnue : " + args[i]);
+
+			}
+		}
+
+
+        HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);
 
         server.createContext("/test", new TestHandler());
-        server.createContext("/", new PageEDTHandler());
+        server.createContext("/", new PageEDTHandler(dossier, groupeParam, semaineParam, enseignantParam, ressourceParam));
 
         server.setExecutor(null); // Thread par défaut
         server.start();
 
-        System.out.println("Serveur HTTP lancé sur http://127.0.0.1:2025/");
+        System.out.println("Serveur HTTP lancé sur http://127.0.0.1:"+port+"/");
     }
 
     // Répond "OK" si tout fonctionne
@@ -43,17 +87,38 @@ public class ServeurEdt {
 
     // Affiche l'emploi du temps
     static class PageEDTHandler implements HttpHandler {
+		private final String dossier;
+		private final String groupeParam;
+		private final String semaineParam;
+		private final String enseignantParam;
+		private final String ressourceParam;
+		public PageEDTHandler (String dossier, String groupeParam, String semaineParam, String enseignantParam, String ressourceParam){
+			this.dossier=dossier;
+			this.groupeParam=groupeParam;
+			this.semaineParam=semaineParam;
+			this.enseignantParam=enseignantParam;
+			this.ressourceParam=ressourceParam;
+		}
+
         public void handle(HttpExchange exchange) throws IOException {
 
             URI uri = exchange.getRequestURI();
             Map<String, String> params = parseParams(uri.getRawQuery());
 			EdtUtils emploisDuTemps = new EdtUtils();
-			emploisDuTemps.generer("doc/exemples-fichiers/config/ressources.txt");
-            String semaine = params.getOrDefault("semaine", "1");
-            String groupe = params.getOrDefault("groupe", "G1");
-            String ressource = params.getOrDefault("ressource", "");
+			for (int i=1;i<53;i++){
+				if (i<=9){
+					emploisDuTemps.importer(dossier+"/0"+i+".txt");
+				}else {
+					emploisDuTemps.importer(dossier+"/"+i+".txt");
+				}
 
-            String html = generateHTML(semaine, groupe, ressource, emploisDuTemps);
+			}
+            String semaine = params.getOrDefault("semaine", semaineParam);
+            String groupe = params.getOrDefault("groupe", groupeParam);
+            String ressource = params.getOrDefault("ressource", ressourceParam);
+			String enseignant = params.getOrDefault("enseignant", enseignantParam);
+
+            String html = generateHTML(semaine, groupe, ressource, enseignant,emploisDuTemps);
 
             byte[] response = html.getBytes("UTF-8");
             exchange.getResponseHeaders().set("Content-Type", "text/html; charset=UTF-8");
@@ -79,7 +144,7 @@ public class ServeurEdt {
         }
 
 
-        private String generateHTML(String semaineStr, String groupe, String ressource, EdtUtils emploisDuTemps) {
+        private String generateHTML(String semaineStr, String groupe, String ressource, String enseignant, EdtUtils emploisDuTemps) {
             Integer semaineTemp;
             try {
                 semaineTemp = Integer.parseInt(semaineStr);
@@ -88,20 +153,22 @@ public class ServeurEdt {
             }
 			Semaine semaine=emploisDuTemps.getSemaines()[(semaineTemp-1)];
 
-            int semainePrecedente = Math.max(1, (semaine.getNumero()+1) -1 );
-            int semaineSuivante = Math.min(52, (semaine.getNumero()+1) + 1);
+            int semainePrecedente = Math.max(1, semaine.getNumero() -1 );
+            int semaineSuivante = Math.min(52, semaine.getNumero() + 1);
 
             String navigation = "<div class='navigation'>";
-            if ((semaine.getNumero()+1) > 1) {
+            if (semaine.getNumero()> 1) {
                 navigation += "<a href='?semaine=" + semainePrecedente +
                         "&groupe=" + groupe +
                         "&ressource=" + ressource +
+						"&enseignant=" + enseignant +
                         "'>&larr; Semaine " + semainePrecedente + "</a>";
             }
-            if ((semaine.getNumero()+1) < 52) {
+            if (semaine.getNumero() < 52) {
                 navigation += "<a href='?semaine=" + semaineSuivante +
                         "&groupe=" + groupe +
                         "&ressource=" + ressource +
+						"&enseignant=" + enseignant +
                         "'>Semaine " + semaineSuivante + " &rarr;</a>";
             }
             navigation += "</div>";
@@ -111,12 +178,41 @@ public class ServeurEdt {
 			Groupe groupeActuel= new Groupe(groupe);
 
 
+
 			for (int i=0;i<5;i++){
 
 
 				for (Creneau<CM> cm:semaine.getJours().get(i).getCreneauxCM()){
 					if (!cm.getSeances().isEmpty()){
-						listeDeCM.add("<button><B>"+cm.getSeances().get(0).getRessource().getNom()+"</B></button><button>"+cm.getSeances().get(0).getEnseignant().getPrenom()+" "+cm.getSeances().get(0).getEnseignant().getNom()+"</button>");
+						if (ressource.equals("")){
+							if (enseignant.equals("")){
+								listeDeCM.add("<a  href='?semaine="+semaine.getNumero()+"&groupe="+groupe+"&ressource="+cm.getSeances().get(0).getRessource().getNom()+"&enseignant="+enseignant+"'><button><B>"+cm.getSeances().get(0).getRessource().getNom()+"</B></button></a><a  href='?semaine="+semaine.getNumero()+"&groupe="+groupe+"&ressource="+ressource+"&enseignant="+cm.getSeances().get(0).getEnseignant().getNom()+"-"+cm.getSeances().get(0).getEnseignant().getPrenom()+"'><button>"+cm.getSeances().get(0).getEnseignant().getPrenom()+" "+cm.getSeances().get(0).getEnseignant().getNom()+"</button>");
+
+							}else {
+								if ((cm.getSeances().get(0).getEnseignant().getNom()+"-"+cm.getSeances().get(0).getEnseignant().getPrenom()).equals(enseignant)){
+									listeDeCM.add("<a  href='?semaine="+semaine.getNumero()+"&groupe="+groupe+"&ressource="+cm.getSeances().get(0).getRessource().getNom()+"&enseignant="+enseignant+"'><button><B>"+cm.getSeances().get(0).getRessource().getNom()+"</B></button><a  href='?semaine="+semaine.getNumero()+"&groupe="+groupe+"&ressource="+ressource+"&enseignant="+cm.getSeances().get(0).getEnseignant().getNom()+"-"+cm.getSeances().get(0).getEnseignant().getPrenom()+"'><button>"+cm.getSeances().get(0).getEnseignant().getPrenom()+" "+cm.getSeances().get(0).getEnseignant().getNom()+"</button>");
+								}else {
+									listeDeCM.add("");
+								}
+							}
+
+						}else {
+							if (cm.getSeances().get(0).getRessource().getNom().equals(ressource)){
+								if (enseignant.equals("")){
+									listeDeCM.add("<a  href='?semaine="+semaine.getNumero()+"&groupe="+groupe+"&ressource="+cm.getSeances().get(0).getRessource().getNom()+"&enseignant="+enseignant+"'><button><B>"+cm.getSeances().get(0).getRessource().getNom()+"</B></button><a  href='?semaine="+semaine.getNumero()+"&groupe="+groupe+"&ressource="+ressource+"&enseignant="+cm.getSeances().get(0).getEnseignant().getNom()+"-"+cm.getSeances().get(0).getEnseignant().getPrenom()+"'><button>"+cm.getSeances().get(0).getEnseignant().getPrenom()+" "+cm.getSeances().get(0).getEnseignant().getNom()+"</button>");
+
+								}else {
+									if ((cm.getSeances().get(0).getEnseignant().getNom()+"-"+cm.getSeances().get(0).getEnseignant().getPrenom()).equals(enseignant)){
+										listeDeCM.add("<a  href='?semaine="+semaine.getNumero()+"&groupe="+groupe+"&ressource="+cm.getSeances().get(0).getRessource().getNom()+"&enseignant="+enseignant+"'><button><B>"+cm.getSeances().get(0).getRessource().getNom()+"</B></button><a  href='?semaine="+semaine.getNumero()+"&groupe="+groupe+"&ressource="+ressource+"&enseignant="+cm.getSeances().get(0).getEnseignant().getNom()+"-"+cm.getSeances().get(0).getEnseignant().getPrenom()+"'><button>"+cm.getSeances().get(0).getEnseignant().getPrenom()+" "+cm.getSeances().get(0).getEnseignant().getNom()+"</button>");
+									}else {
+										listeDeCM.add("");
+									}
+								}
+							}else {
+								listeDeCM.add("");
+							}
+						}
+
 					}else {
 						listeDeCM.add("");
 					}
@@ -124,12 +220,73 @@ public class ServeurEdt {
 
 				for (Creneau<TD> td:semaine.getJours().get(i).getCreneauxTD()){
 					if (!td.getSeances().isEmpty() ){
-						listeDeTD.add("");
-						for (TD s1 : td.getSeances()) {
-							if (s1.getGroupe().equals(groupeActuel)){
-								listeDeTD.set(listeDeTD.size()-1,"<button><B>"+s1.getRessource().getNom()+"</B></button><button>"+s1.getEnseignant().getPrenom()+" "+s1.getEnseignant().getNom()+"</button>");
-
+						if (groupeActuel.getNom().equals("")){
+							String TDAllGroupes = "";
+							if (ressource.equals("")){
+								if (enseignant.equals("")){
+									for (TD s1 : td.getSeances()) {
+										TDAllGroupes+=("<a  href='?semaine="+semaine.getNumero()+"&groupe="+groupe+"&ressource="+s1.getRessource().getNom()+"&enseignant="+enseignant+"'><button><B>"+s1.getRessource().getNom()+" "+s1.getGroupe().getNom()+"</B></button><a  href='?semaine="+semaine.getNumero()+"&groupe="+groupe+"&ressource="+ressource+"&enseignant="+s1.getEnseignant().getNom()+"-"+s1.getEnseignant().getPrenom()+"'><button>"+s1.getEnseignant().getPrenom()+" "+s1.getEnseignant().getNom()+"</button><BR><BR>");
+									}
+									listeDeTD.add(TDAllGroupes);
+								}else {
+									for (TD s1 : td.getSeances()) {
+										if ((s1.getEnseignant().getNom()+"-"+s1.getEnseignant().getPrenom()).equals(enseignant)){
+											TDAllGroupes+=("<a  href='?semaine="+semaine.getNumero()+"&groupe="+groupe+"&ressource="+s1.getRessource().getNom()+"&enseignant="+enseignant+"'><button><B>"+s1.getRessource().getNom()+" "+s1.getGroupe().getNom()+"</B></button><a  href='?semaine="+semaine.getNumero()+"&groupe="+groupe+"&ressource="+ressource+"&enseignant="+s1.getEnseignant().getNom()+"-"+s1.getEnseignant().getPrenom()+"'><button>"+s1.getEnseignant().getPrenom()+" "+s1.getEnseignant().getNom()+"</button><BR><BR>");
+										}
+									}
+									listeDeTD.add(TDAllGroupes);
+								}
+							}else{
+								if (enseignant.equals("")){
+									for (TD s1 : td.getSeances()) {
+										if (s1.getRessource().getNom().equals(ressource)){
+											TDAllGroupes+=("<a  href='?semaine="+semaine.getNumero()+"&groupe="+groupe+"&ressource="+s1.getRessource().getNom()+"&enseignant="+enseignant+"'><button><B>"+s1.getRessource().getNom()+" "+s1.getGroupe().getNom()+"</B></button><a  href='?semaine="+semaine.getNumero()+"&groupe="+groupe+"&ressource="+ressource+"&enseignant="+s1.getEnseignant().getNom()+"-"+s1.getEnseignant().getPrenom()+"'><button>"+s1.getEnseignant().getPrenom()+" "+s1.getEnseignant().getNom()+"</button><BR><BR>");
+										}
+									}
+									listeDeTD.add(TDAllGroupes);
+								}else {
+									for (TD s1 : td.getSeances()) {
+										if ((s1.getEnseignant().getNom()+"-"+s1.getEnseignant().getPrenom()).equals(enseignant)){
+											TDAllGroupes+=("<a  href='?semaine="+semaine.getNumero()+"&groupe="+groupe+"&ressource="+s1.getRessource().getNom()+"&enseignant="+enseignant+"'><button><B>"+s1.getRessource().getNom()+" "+s1.getGroupe().getNom()+"</B></button><a  href='?semaine="+semaine.getNumero()+"&groupe="+groupe+"&ressource="+ressource+"&enseignant="+s1.getEnseignant().getNom()+"-"+s1.getEnseignant().getPrenom()+"'><button>"+s1.getEnseignant().getPrenom()+" "+s1.getEnseignant().getNom()+"</button><BR><BR>");
+										}
+									}
+									listeDeTD.add(TDAllGroupes);
+								}
+								listeDeTD.add(TDAllGroupes);
 							}
+
+
+						}else {
+							if (ressource.equals("")){
+								listeDeTD.add("");
+								if (enseignant.equals("")){
+									for (TD s1 : td.getSeances()) {
+										if (s1.getGroupe().equals(groupeActuel)) {
+											listeDeTD.set(listeDeTD.size() - 1, "<a  href='?semaine="+semaine.getNumero()+"&groupe="+groupe+"&ressource="+s1.getRessource().getNom()+"&enseignant="+enseignant+"'><button><B>" + s1.getRessource().getNom() + "</B></button><a  href='?semaine="+semaine.getNumero()+"&groupe="+groupe+"&ressource="+ressource+"&enseignant="+s1.getEnseignant().getNom()+"-"+s1.getEnseignant().getPrenom()+"'><button>" + s1.getEnseignant().getPrenom() + " " + s1.getEnseignant().getNom() + "</button>");
+										}
+									}
+								}else {
+									for (TD s1 : td.getSeances()) {
+										if (s1.getGroupe().equals(groupeActuel)) {
+											if ((s1.getEnseignant().getNom()+"-"+s1.getEnseignant().getPrenom()).equals(enseignant)){
+												listeDeTD.set(listeDeTD.size() - 1, "<a  href='?semaine="+semaine.getNumero()+"&groupe="+groupe+"&ressource="+s1.getRessource().getNom()+"&enseignant="+enseignant+"'><button><B>" + s1.getRessource().getNom() + "</B></button><a  href='?semaine="+semaine.getNumero()+"&groupe="+groupe+"&ressource="+ressource+"&enseignant="+s1.getEnseignant().getNom()+"-"+s1.getEnseignant().getPrenom()+"'><button>" + s1.getEnseignant().getPrenom() + " " + s1.getEnseignant().getNom() + "</button>");
+											}
+										}
+									}
+								}
+
+							}else{
+								listeDeTD.add("");
+
+								for (TD s1 : td.getSeances()) {
+									if (s1.getGroupe().equals(groupeActuel) && s1.getRessource().getNom().equals(ressource)) {
+										if ((s1.getEnseignant().getNom()+"-"+s1.getEnseignant().getPrenom()).equals(enseignant)){
+											listeDeTD.set(listeDeTD.size() - 1, "<a  href='?semaine="+semaine.getNumero()+"&groupe="+groupe+"&ressource="+s1.getRessource().getNom()+"&enseignant="+enseignant+"'><button><B>" + s1.getRessource().getNom() + "</B></button><a  href='?semaine="+semaine.getNumero()+"&groupe="+groupe+"&ressource="+ressource+"&enseignant="+s1.getEnseignant().getNom()+"-"+s1.getEnseignant().getPrenom()+"'><button>" + s1.getEnseignant().getPrenom() + " " + s1.getEnseignant().getNom() + "</button>");
+										}
+									}
+								}
+							}
+
 						}
 					}else {
 						listeDeTD.add("");
@@ -151,7 +308,7 @@ public class ServeurEdt {
 		      <head>
 		        <meta charset="UTF-8" />
 		        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		        <title>EDT Semaine """ + (semaine.getNumero()+1) + " - " + groupe + "</title>" + """
+		        <title>EDT Semaine """ + semaine.getNumero() + " - " + groupe + "</title>" + """
 		        <style>
 		          body {
 		            font-family: sans-serif;
@@ -220,8 +377,9 @@ public class ServeurEdt {
 		      </head>
 		      <body>
 		        <h1>Emploi du temps</h1>
-		        <h2>Semaine\s""" + (semaine.getNumero()+1) + " - Groupe " + groupe + "</h2>" +
-                    (ressource.isEmpty() ? "" : "<h3>Ressource : " + ressource + "</h3>") +
+		        <h2>Semaine\s""" + (semaine.getNumero()) +
+					(groupe.isEmpty() ? "" :  "- Groupe " + groupe )+"</h2>"+
+					(ressource.isEmpty() ? "" : "<h3>Ressource : " + ressource + "</h3>") +
                     navigation +
 					"""
                     <table class="table">
