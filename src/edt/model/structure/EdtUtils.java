@@ -18,6 +18,19 @@ import java.util.Scanner;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+
+/**
+ * Classe utilitaire pour la gestion des emplois du temps.
+ * Cette classe fournit des méthodes pour importer, exporter, générer, afficher et vérifier
+ * des emplois du temps au format texte structuré.
+ * <p>
+ * Elle gère un tableau de 52 semaines avec des créneaux horaires prédéfinis
+ * et maintient des listes d'enseignants, groupes et ressources.
+ *
+ * @author [Nom de l'auteur]
+ * @version 1.0
+ * @since 1.0
+ */
 public class EdtUtils {
     private final Semaine[] semaines;
     private final List<Groupe> groupes;
@@ -25,6 +38,14 @@ public class EdtUtils {
     private final List<Enseignant> enseignantList;
 
 
+    /**
+     * Constructeur par défaut de la classe EdtUtils.
+     * Initialise les structures de données nécessaires :
+     * - Tableau de 52 semaines
+     * - Listes vides pour les groupes, enseignants et ressources
+     *
+     * @throws FileNotFoundException si une erreur d'initialisation survient
+     */
     public EdtUtils() throws FileNotFoundException {
         this.semaines = new Semaine[52];
         this.groupes = new ArrayList<>();
@@ -33,6 +54,11 @@ public class EdtUtils {
 
     }
 
+    /**
+     * Retourne le tableau des semaines de l'emploi du temps.
+     *
+     * @return un tableau de 52 éléments Semaine (certains peuvent être null)
+     */
     public Semaine[] getSemaines() {
         return semaines;
     }
@@ -48,7 +74,7 @@ public class EdtUtils {
      * horaires, et descriptions des CM et TD.
      *
      * @param path chemin vers le fichier à importer.
-     * @throws FileNotFoundException si le fichier n'est pas trouvé.
+     * @throws FileNotFoundException    si le fichier n'est pas trouvé.
      * @throws IllegalArgumentException si le contenu du fichier est mal formaté ou contient des erreurs.
      */
 
@@ -369,7 +395,7 @@ public class EdtUtils {
      * La méthode parcourt tous les créneaux de la semaine, récupère les CM et TD
      * correspondant au groupe, et les affiche dans un tableau de type grille horaire.
      *
-     * @param g le Groupe dont on veut afficher le planning
+     * @param g       le Groupe dont on veut afficher le planning
      * @param semaine la Semaine} concernée
      */
 
@@ -441,14 +467,14 @@ public class EdtUtils {
 
     public void exporter(String dossierPath) throws IOException {
         File file;
-        File dossier=new File(dossierPath);
+        File dossier = new File(dossierPath);
         dossier.mkdir();
         for (Semaine s : this.semaines) {
             int i = s.getNumero() + 1;
             if (i <= 9) {
                 file = new File(dossierPath + "/0" + i + ".txt");
             } else {
-                file = new File(dossierPath +"/"+ i + ".txt");
+                file = new File(dossierPath + "/" + i + ".txt");
             }
 
             FileWriter fw = new FileWriter(file);
@@ -546,7 +572,7 @@ public class EdtUtils {
      * puis les créneaux CM et TD sont remplis pour chaque semaine, groupe et enseignant.
      *
      * @param path chemin vers le fichier de configuration décrivant les ressources et séances
-     * @throws FileNotFoundException si le fichier spécifié n'existe pas
+     * @throws FileNotFoundException    si le fichier spécifié n'existe pas
      * @throws IllegalArgumentException si le fichier est vide, mal formaté ou contient des données invalides
      */
 
@@ -556,13 +582,13 @@ public class EdtUtils {
             throw new FileNotFoundException("Le fichier spécifié n'existe pas : " + path);
         }
         Scanner sc = new Scanner(file);
-        
+
         // Initialisation des structures de données
         List<Integer> listeNombreTD = new ArrayList<>();  // Liste des heures de TD par ressource
         List<Integer> listeNombreCM = new ArrayList<>();  // Liste des heures de CM par ressource
         List<Ressource> listeRessource = new ArrayList<>();  // Liste des ressources
         Ressource ressourceActuelle = null;
-        String nomRessource = null;
+
         Scanner scanTemporaire;
         List<Integer> ordre = new ArrayList<>();  // Ordre de traitement des ressources
         int r = -1;  // Compteur pour l'index des ressources
@@ -622,13 +648,11 @@ public class EdtUtils {
 
                 // Traitement des différentes sections du fichier
                 if (mRessource.matches()) {
-                    nomRessource = mRessource.group(1);
                     ressourceActuelle = new Ressource(mRessource.group(1), null);
                     listeRessource.add(ressourceActuelle);
                     r += 1;
 
                 } else if (mNom.matches()) {
-                    //ressourceActuelle = new Ressource(mNom.group(1), null);
 
 
                 } else if (mSemaine.matches()) {
@@ -682,7 +706,7 @@ public class EdtUtils {
         }
 
         sc.close();
-        
+
         // Initialisation de l'ordre de traitement des ressources
         for (int i = 0; i < listeRessource.size(); i++) {
             ordre.add(i);
@@ -693,8 +717,8 @@ public class EdtUtils {
         for (int i = 0; i < listeRessource.size() - 1; i++) {
             int maxIndex = i;
             for (int j = i + 1; j < listeRessource.size(); j++) {
-                if (listeRessource.get(ordre.get(j)).getSemainesPrevues().size() > 
-                    listeRessource.get(ordre.get(maxIndex)).getSemainesPrevues().size()) {
+                if (listeRessource.get(ordre.get(j)).getSemainesPrevues().size() >
+                        listeRessource.get(ordre.get(maxIndex)).getSemainesPrevues().size()) {
                     maxIndex = j;
                 }
             }
@@ -710,11 +734,11 @@ public class EdtUtils {
                 if (semaine < 1 || semaine > 52) {
                     System.err.println("Semaine hors limites (1-52) : " + semaine);
                 }
-                
+
                 // Gestion des CM
                 CMParSemaine = listeNombreCM.get(ressource);
                 semaineActuelle = this.semaines[semaine - 1];
-                
+
                 // Placement des CM dans les créneaux disponibles
                 for (Jour j : semaineActuelle.getJours()) {
                     for (Creneau c : j.getCreneauxCM()) {
@@ -731,7 +755,7 @@ public class EdtUtils {
                     TDParSemaine = listeNombreTD.get(ressource);
                     groupeActuel = findGroupe("G" + (i + 1));
                     this.groupes.add(groupeActuel);
-                    
+
                     // Placement des TD pour chaque jour
                     for (Jour j : semaineActuelle.getJours()) {
                         for (Creneau c : j.getCreneauxTD()) {
@@ -749,8 +773,8 @@ public class EdtUtils {
                                         if (sce.getGroupe().getNom().equals(groupeActuel.getNom()) || (sce.getEnseignant().getNom().equals(listeRessource.get(ressource).getEnseignants().get(i).getNom()) && sce.getEnseignant().getPrenom().equals(listeRessource.get(ressource).getEnseignants().get(i).getPrenom()))) {
                                             tParCreneau = 1;
                                             break;
+                                        }
                                     }
-                                }
 
                                     if (tParCreneau == 0) {
 
@@ -760,7 +784,8 @@ public class EdtUtils {
                                     }
 
 
-                                }                            }
+                                }
+                            }
                         }
                     }
 
@@ -822,8 +847,9 @@ public class EdtUtils {
      * @throws FileNotFoundException si le fichier des enseignants n'est pas trouvé
      */
 
-    private List<Enseignant> importerEnseignant(String configEnseignant) throws FileNotFoundException {        List<Enseignant> enseignantList = new ArrayList<Enseignant>();
-        File file = new File(configEnseignant+"/enseignants.txt");
+    private List<Enseignant> importerEnseignant(String configEnseignant) throws FileNotFoundException {
+        List<Enseignant> enseignantList = new ArrayList<Enseignant>();
+        File file = new File(configEnseignant + "/enseignants.txt");
         Scanner sc = new Scanner(file);
         String prenom;
         String nom;
@@ -847,7 +873,7 @@ public class EdtUtils {
 
     private List<Groupe> importerGroupe(String configGroupe) throws FileNotFoundException {
         List<Groupe> groupeList = new ArrayList<Groupe>();
-        File file = new File(configGroupe+"/groupes.txt");
+        File file = new File(configGroupe + "/groupes.txt");
         Scanner sc = new Scanner(file);
         while (sc.hasNext()) {
             groupeList.add(new Groupe(sc.next()));
@@ -863,7 +889,7 @@ public class EdtUtils {
         Pattern PHoraire = Pattern.compile("horaires:\\s*(.+)");
         List<Creneau> CMTest = new ArrayList<Creneau>();
         List<Creneau> TDTest = new ArrayList<Creneau>();
-        File file = new File(configCreneau+"/horaires.txt");
+        File file = new File(configCreneau + "/horaires.txt");
         Scanner sc = new Scanner(file);
         int CMOuTD = 0;
         int dureeTest = 0;
@@ -880,12 +906,10 @@ public class EdtUtils {
                 Scanner scanTemporaire;
 
 
-
-
                 if (mCM.matches()) {
-                    CMOuTD=0;
+                    CMOuTD = 0;
                 } else if (mTD.matches()) {
-                    CMOuTD=1;
+                    CMOuTD = 1;
                 } else if (mhoraire.matches()) {
                     scanTemporaire = new Scanner(mhoraire.group(1));
                     scanTemporaire.useDelimiter("[,\\s:]+");
@@ -895,17 +919,17 @@ public class EdtUtils {
                         if (!scanTemporaire.hasNextInt()) {
                             throw new IllegalArgumentException("heure invalide : " + scanTemporaire.next());
                         }
-                        if (CMOuTD==0) {
-                            CMTest.add(new Creneau<>(new Heure(scanTemporaire.nextInt(),scanTemporaire.nextInt()),dureeTest));
-                        } else if (CMOuTD==1) {
-                            TDTest.add(new Creneau<>(new Heure(scanTemporaire.nextInt(),scanTemporaire.nextInt()),dureeTest));
+                        if (CMOuTD == 0) {
+                            CMTest.add(new Creneau<>(new Heure(scanTemporaire.nextInt(), scanTemporaire.nextInt()), dureeTest));
+                        } else if (CMOuTD == 1) {
+                            TDTest.add(new Creneau<>(new Heure(scanTemporaire.nextInt(), scanTemporaire.nextInt()), dureeTest));
                         }
                     }
                     scanTemporaire.close();
 
-                }else if (mDuree.matches()) {
+                } else if (mDuree.matches()) {
 
-                    dureeTest= Integer.parseInt(mDuree.group(1));
+                    dureeTest = Integer.parseInt(mDuree.group(1));
 
                 } else {
                     throw new IllegalArgumentException("Ligne non reconnue : " + line);
@@ -917,41 +941,54 @@ public class EdtUtils {
             }
         }
         sc.close();
-        List<List<Creneau>> Resultat=new ArrayList<>();
+        List<List<Creneau>> Resultat = new ArrayList<>();
         Resultat.add(CMTest);
         Resultat.add(TDTest);
         return Resultat;
     }
 
 
+    /**
+     * Vérifie la conformité de l'emploi du temps actuel avec les fichiers de configuration.
+     * Cette méthode contrôle que :
+     * <ul>
+     *     <li>Tous les enseignants utilisés sont présents dans le fichier enseignants.txt</li>
+     *     <li>Tous les groupes utilisés sont présents dans le fichier groupes.txt</li>
+     *     <li>Tous les créneaux utilisés correspondent aux horaires définis dans horaires.txt</li>
+     * </ul>
+     *
+     * @param config chemin vers le dossier de configuration contenant les fichiers de référence
+     * @throws FileNotFoundException  si un des fichiers de configuration n'est pas trouvé
+     * @throws NoSuchElementException si un élément de l'EDT n'est pas conforme aux fichiers de configuration
+     */
 
     public void verifier(String config) throws FileNotFoundException {
-        List<Enseignant> enseigantsTest =importerEnseignant(config);
+        List<Enseignant> enseigantsTest = importerEnseignant(config);
         List<Groupe> groupesTest = importerGroupe(config);
-        List<Creneau> CMTest=importerCreneau(config).get(0);
-        List<Creneau> TDTest=importerCreneau(config).get(1);
-        for (Enseignant e : this.enseignantList){
-            if (!enseigantsTest.contains(e)){
-                throw new NoSuchElementException("Aucun enseignant de ce nom dans les fichiers : "+e.toString());
+        List<Creneau> CMTest = importerCreneau(config).get(0);
+        List<Creneau> TDTest = importerCreneau(config).get(1);
+        for (Enseignant e : this.enseignantList) {
+            if (!enseigantsTest.contains(e)) {
+                throw new NoSuchElementException("Aucun enseignant de ce nom dans les fichiers : " + e.toString());
             }
         }
-        for (Groupe g : this.groupes){
-            if (!groupesTest.contains(g)){
-                throw new NoSuchElementException("Aucun groupe de ce nom dans les fichiers : "+g.toString());
+        for (Groupe g : this.groupes) {
+            if (!groupesTest.contains(g)) {
+                throw new NoSuchElementException("Aucun groupe de ce nom dans les fichiers : " + g.toString());
             }
         }
 
 
-        for (Semaine s:this.semaines){
-            for (Jour j:s.getJours()){
-                for (Creneau<CM> cm:j.getCreneauxCM()){
-                    if (!CMTest.contains(cm)){
-                        throw new NoSuchElementException("Aucun CM de ce genre dans les fichiers : "+cm.toString());
+        for (Semaine s : this.semaines) {
+            for (Jour j : s.getJours()) {
+                for (Creneau<CM> cm : j.getCreneauxCM()) {
+                    if (!CMTest.contains(cm)) {
+                        throw new NoSuchElementException("Aucun CM de ce genre dans les fichiers : " + cm.toString());
                     }
                 }
-                for (Creneau<TD> td:j.getCreneauxTD()){
-                    if (!TDTest.contains(td)){
-                        throw new NoSuchElementException("Aucun TD de ce genre dans les fichiers : "+td.toString());
+                for (Creneau<TD> td : j.getCreneauxTD()) {
+                    if (!TDTest.contains(td)) {
+                        throw new NoSuchElementException("Aucun TD de ce genre dans les fichiers : " + td.toString());
                     }
                 }
 

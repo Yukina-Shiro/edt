@@ -15,9 +15,42 @@ import java.net.URI;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
-
+/**
+ * Serveur HTTP pour l'affichage interactif des emplois du temps.
+ * Cette classe lance un serveur web permettant de visualiser les emplois du temps
+ * dans un navigateur avec des fonctionnalités de navigation et de filtrage.
+ *
+ * Le serveur propose :
+ * <ul>
+ *     <li>Affichage des planning par semaine</li>
+ *     <li>Filtrage par groupe, enseignant ou ressource</li>
+ *     <li>Navigation entre les semaines</li>
+ *     <li>Interface web responsive</li>
+ * </ul>
+ *
+ * @author [Nom de l'auteur]
+ * @version 1.0
+ * @since 1.0
+ */
 public class ServeurEdt {
-
+	/**
+	 * Point d'entrée principal du serveur HTTP.
+	 * Parse les arguments de ligne de commande pour configurer le serveur
+	 * et démarre le serveur HTTP sur le port spécifié.
+	 *
+	 * Arguments acceptés :
+	 * <ul>
+	 *     <li>--cfg : dossier contenant les fichiers d'emploi du temps</li>
+	 *     <li>--semaine : numéro de semaine par défaut à afficher</li>
+	 *     <li>--groupe : groupe par défaut à afficher</li>
+	 *     <li>--enseignant : enseignant par défaut à filtrer</li>
+	 *     <li>--ressource : ressource par défaut à filtrer</li>
+	 *     <li>--port : port d'écoute du serveur (défaut : 2025)</li>
+	 * </ul>
+	 *
+	 * @param args arguments de ligne de commande
+	 * @throws IOException si une erreur survient lors du démarrage du serveur
+	 */
     public static void main(String[] args) throws IOException {
 		String dossier="doc/mon_edt";
 		String groupeParam="";
@@ -73,8 +106,19 @@ public class ServeurEdt {
         System.out.println("Serveur HTTP lancé sur http://127.0.0.1:"+port+"/");
     }
 
-    // Répond "OK" si tout fonctionne
+	/**
+	 * Gestionnaire HTTP simple pour les tests de connectivité.
+	 * Répond "OK" à toute requête GET sur le endpoint /test.
+	 * Utile pour vérifier que le serveur fonctionne correctement.
+	 */
+
     static class TestHandler implements HttpHandler {
+		/**
+		 * Traite une requête HTTP de test.
+		 *
+		 * @param exchange l'objet HttpExchange contenant la requête et permettant la réponse
+		 * @throws IOException si une erreur d'entrée/sortie survient
+		 */
         public void handle(HttpExchange exchange) throws IOException {
             byte[] response = "OK".getBytes(StandardCharsets.UTF_8);
             exchange.getResponseHeaders().set("Content-Type", "text/plain; charset=UTF-8");
@@ -85,13 +129,31 @@ public class ServeurEdt {
         }
     }
 
-    // Affiche l'emploi du temps
+	/**
+	 * Gestionnaire principal pour l'affichage des emplois du temps.
+	 * Cette classe traite les requêtes HTTP pour afficher les planning
+	 * avec possibilité de filtrage et navigation.
+	 */
+
     static class PageEDTHandler implements HttpHandler {
 		private final String dossier;
 		private final String groupeParam;
 		private final String semaineParam;
 		private final String enseignantParam;
 		private final String ressourceParam;
+
+
+		/**
+		 * Constructeur du gestionnaire de pages EDT.
+		 *
+		 * @param dossier dossier contenant les fichiers d'emploi du temps
+		 * @param groupeParam groupe par défaut à afficher
+		 * @param semaineParam semaine par défaut à afficher
+		 * @param enseignantParam enseignant par défaut pour le filtrage
+		 * @param ressourceParam ressource par défaut pour le filtrage
+		 */
+
+
 		public PageEDTHandler (String dossier, String groupeParam, String semaineParam, String enseignantParam, String ressourceParam){
 			this.dossier=dossier;
 			this.groupeParam=groupeParam;
@@ -99,6 +161,22 @@ public class ServeurEdt {
 			this.enseignantParam=enseignantParam;
 			this.ressourceParam=ressourceParam;
 		}
+		/**
+		 * Traite une requête HTTP pour afficher l'emploi du temps.
+		 * Parse les paramètres de requête, charge les données d'emploi du temps
+		 * et génère une page HTML responsive.
+		 *
+		 * Paramètres de requête acceptés :
+		 * <ul>
+		 *     <li>semaine : numéro de semaine à afficher (1-52)</li>
+		 *     <li>groupe : nom du groupe à afficher</li>
+		 *     <li>enseignant : nom-prénom de l'enseignant à filtrer</li>
+		 *     <li>ressource : code de la ressource à filtrer</li>
+		 * </ul>
+		 *
+		 * @param exchange l'objet HttpExchange contenant la requête et permettant la réponse
+		 * @throws IOException si une erreur survient lors du traitement de la requête
+		 */
 
         public void handle(HttpExchange exchange) throws IOException {
 
@@ -128,6 +206,16 @@ public class ServeurEdt {
             os.close();
         }
 
+		/**
+		 * Parse les paramètres de requête URL en map clé-valeur.
+		 * Décode automatiquement les caractères URL-encodés.
+		 *
+		 * @param query chaîne de requête URL (partie après le ?)
+		 * @return une Map contenant les paramètres parsés
+		 * @throws UnsupportedEncodingException si l'encodage URL est invalide
+		 */
+
+
         private Map<String, String> parseParams(String query) throws UnsupportedEncodingException {
             Map<String, String> map = new HashMap<>();
             if (query == null) return map;
@@ -143,6 +231,23 @@ public class ServeurEdt {
             return map;
         }
 
+		/**
+		 * Génère le code HTML complet pour afficher l'emploi du temps.
+		 * Crée une page web responsive avec :
+		 * <ul>
+		 *     <li>Tableau des créneaux horaires</li>
+		 *     <li>Navigation entre semaines</li>
+		 *     <li>Liens de filtrage par ressource et enseignant</li>
+		 *     <li>Style CSS adaptatif pour mobile</li>
+		 * </ul>
+		 *
+		 * @param semaineStr numéro de semaine à afficher (format string)
+		 * @param groupe nom du groupe à afficher
+		 * @param ressource code de la ressource à filtrer
+		 * @param enseignant nom-prénom de l'enseignant à filtrer
+		 * @param emploisDuTemps instance EdtUtils contenant les données
+		 * @return code HTML complet de la page
+		 */
 
         private String generateHTML(String semaineStr, String groupe, String ressource, String enseignant, EdtUtils emploisDuTemps) {
             Integer semaineTemp;
@@ -334,11 +439,20 @@ public class ServeurEdt {
 		            border-collapse: collapse;
 		            width: 100%;
 		            margin-top: 20px;
+		            font-family: Arial, sans-serif;
+					font-size: 16px;
+					border-collapse: separate;
+					border-spacing: 0;
+					border-radius: 30px;
+					<--!background-color:#DEF3FA>
+					
+					
 		          }
 		          th, td {
 		            border: 1px solid #ccc;
 		            padding: 20px;
 		            text-align: center;
+		            border-radius : 10;
 		          }
 		          th {
 		            background-color: #eaeaea;

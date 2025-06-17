@@ -1,11 +1,8 @@
 package edt;
-import java.io.File;  // Import the File class
-import java.io.FileNotFoundException;  // Import this class to handle errors
+import java.io.File;
+import java.io.FileNotFoundException;
 import java.io.IOException;
-import java.nio.file.Path;
-import java.util.Scanner; // Import the Scanner class to read text files
-
-import edt.model.participants.Groupe;
+import java.util.Scanner;
 import edt.model.planning.*;
 import edt.model.structure.EdtUtils;
 import edt.server.ServeurEdt;
@@ -98,34 +95,6 @@ public class Edt {
         edt.exporter(dossier);
         System.out.println("Emploi du temps créé");
     }
-    
-    private static void importerEmploiDuTemps(File emploiDuTempsFichier) throws FileNotFoundException {
-    	Scanner scanner = new Scanner(emploiDuTempsFichier);
-    	Semaine s;
-    	JourSemaines j;
-    	
-    	
-    	
-    	while(scanner.hasNextLine()) {
-    		
-    		if (scanner.hasNext("# semaine ")) {
-    			s=new Semaine(scanner.nextInt());
-    		}
-    		if (scanner.hasNext("## ")) {
-    			//j=(scanner.next());
-    		}
-    		if (scanner.hasNext("\\* ")) {
-    			//j=(scanner.next());
-    		}
-    		
-    		System.out.println(scanner.nextLine());
-			//new Enseignant(scanner.nextLine());
-		}
-    	
-    	
-    	scanner.close();
-        System.out.println("Création d'un nouvel emploi du temps...");
-    }
 
 
     private static void verifierEmploiDuTemps(String[] args) throws FileNotFoundException {
@@ -201,8 +170,6 @@ public class Edt {
         }else{
             edt.afficher(edt.getGroupes().get(groupe-1),semaine);
         }
-
-        System.out.println("Affichage de l'emploi du temps...");
     }
 
     private static void lancerServeurWeb(String[] args) throws IOException {
